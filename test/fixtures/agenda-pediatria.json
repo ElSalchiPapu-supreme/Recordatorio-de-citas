@@ -1,0 +1,226 @@
+{
+  "place": "Hospital San Felix La Dorada",
+  "lines": [
+    "ESE HOSPITAL SAN FELIX LA DORADA",
+    "AGENDA MEDICA Pag. 1",
+    "Fecha 18/11/2026",
+    "NOMBRE DEL MEDICO",
+    "MEDICO :",
+    "ESPECIALIDAD : PEDIATRIA",
+    "Fecha: 19-noviembre-2026",
+    "Tipo Cita : Normal",
+    "Hora Historia Nombre Servicio Entidad Teléfono",
+    "07:00:00a.m. 1369258147 GOMEZ RUIZ ANA MARIA 890283 - CONSULTA DE PRIMERA VEZ POR NUEVA EPS 3000128486 3000136405",
+    "ESPECIALISTA EN PEDIATRIA",
+    "07:20:00a.m. 2036925814 PEREZ LOPEZ JUAN CARLOS 890383 - CONSULTA DE CONTROL O DE SEGUIMIENTO NUEVA EPS 300 0233215",
+    "POR ESPECIALISTA EN PEDIATRIA",
+    "07:40:00a.m. 3703692581 MUÑOZ DIAZ LAURA 890383 - CONSULTA DE CONTROL O DE SEGUIMIENTO NUEVA EPS 3000337944-3000345863",
+    "POR ESPECIALISTA EN PEDIATRIA",
+    "08:00:00a.m. 4470369258 TORRES VEGA CAMILA ANDREA 890283 - CONSULTA DE PRIMERA VEZ POR SALUD TOTAL S.A EPS 3000442673",
+    "ESPECIALISTA EN PEDIATRIA",
+    "08:20:00a.m. 5147036925 ROJAS MORA PEDRO 890283 - CONSULTA DE PRIMERA VEZ POR NUEVA EPS 3000547402",
+    "ESPECIALISTA EN PEDIATRIA",
+    "08:40:00a.m. 6814703692 CASTRO LEON SOFIA 890383 - CONSULTA DE CONTROL O DE SEGUIMIENTO NUEVA EPS 3000652131",
+    "POR ESPECIALISTA EN PEDIATRIA",
+    "09:00:00a.m. 7581470369 VARGAS GIL MATEO 890383 - CONSULTA DE CONTROL O DE SEGUIMIENTO NUEVA EPS 3000756860",
+    "POR ESPECIALISTA EN PEDIATRIA",
+    "09:20:00a.m. 8258147036 RAMIREZ SOTO VALENTINA 890283 - CONSULTA DE PRIMERA VEZ POR SALUD TOTAL S.A EPS 3000861589-3000869508",
+    "ESPECIALISTA EN PEDIATRIA",
+    "09:40:00a.m. 9925814703 HERRERA PAZ DANIEL 890283 - CONSULTA DE PRIMERA VEZ POR SALUD TOTAL S.A EPS 3000966318",
+    "ESPECIALISTA EN PEDIATRIA",
+    "10:00:00a.m. 1692581470 MEDINA RIOS ISABELLA 890283 - CONSULTA DE PRIMERA VEZ POR SALUD TOTAL S.A EPS 300 107 1047",
+    "ESPECIALISTA EN PEDIATRIA",
+    "10:20:00a.m. 2369258147 SUAREZ CANO SANTIAGO 890283 - CONSULTA DE PRIMERA VEZ POR REGIONAL DE 3001175776",
+    "ESPECIALISTA EN PEDIATRIA ASEGURAMIENTO EN SALUD",
+    "NO 2",
+    "10:40:00a.m. 3036925814 ORTIZ LARA MARIANA 890383 - CONSULTA DE CONTROL O DE SEGUIMIENTO NUEVA EPS 3001280505-3001288424+",
+    "POR ESPECIALISTA EN PEDIATRIA 3001296343",
+    "11:00:00a.m. 4703692581 CRUZ NIETO SAMUEL 890383 - CONSULTA DE CONTROL O DE SEGUIMIENTO NUEVA EPS 3001385234",
+    "POR ESPECIALISTA EN PEDIATRIA",
+    "11:20:00a.m. 5470369258 REYES PARRA LUCIA 890283 - CONSULTA DE PRIMERA VEZ POR NUEVA EPS 3001489963-3001497882",
+    "ESPECIALISTA EN PEDIATRIA",
+    "11:40:00a.m. 6147036925 MORALES ARIAS TOMAS 890283 - CONSULTA DE PRIMERA VEZ POR NUEVA EPS 3001594692",
+    "ESPECIALISTA EN PEDIATRIA",
+    "12:00:00p.m. 7814703692 JIMENEZ SALAS EMMA 890383 - CONSULTA DE CONTROL O DE SEGUIMIENTO SALUD TOTAL S.A EPS 3001699421 --3001707340",
+    "POR ESPECIALISTA EN PEDIATRIA 3001715259",
+    "12:20:00p.m. 8581470369 NAVARRO PINTO DAVID 890283 - CONSULTA DE PRIMERA VEZ POR NUEVA EPS 3001804150- 3001812069-",
+    "ESPECIALISTA EN PEDIATRIA 3001819988",
+    "12:40:00p.m. 9258147036 SILVA ROMERO PAULA 890383 - CONSULTA DE CONTROL O DE SEGUIMIENTO NUEVA EPS 3001908879-3001916798",
+    "POR ESPECIALISTA EN PEDIATRIA 19/03"
+  ],
+  "expected": [
+    {
+      "name": "Gomez Ruiz Ana Maria",
+      "phones": [
+        "3000128486",
+        "3000136405"
+      ],
+      "date": "19-noviembre-2026",
+      "time": "7:00 a.m.",
+      "esp": "Pediatría"
+    },
+    {
+      "name": "Perez Lopez Juan Carlos",
+      "phones": [
+        "3000233215"
+      ],
+      "date": "19-noviembre-2026",
+      "time": "7:20 a.m.",
+      "esp": "Pediatría"
+    },
+    {
+      "name": "Muñoz Diaz Laura",
+      "phones": [
+        "3000337944",
+        "3000345863"
+      ],
+      "date": "19-noviembre-2026",
+      "time": "7:40 a.m.",
+      "esp": "Pediatría"
+    },
+    {
+      "name": "Torres Vega Camila Andrea",
+      "phones": [
+        "3000442673"
+      ],
+      "date": "19-noviembre-2026",
+      "time": "8:00 a.m.",
+      "esp": "Pediatría"
+    },
+    {
+      "name": "Rojas Mora Pedro",
+      "phones": [
+        "3000547402"
+      ],
+      "date": "19-noviembre-2026",
+      "time": "8:20 a.m.",
+      "esp": "Pediatría"
+    },
+    {
+      "name": "Castro Leon Sofia",
+      "phones": [
+        "3000652131"
+      ],
+      "date": "19-noviembre-2026",
+      "time": "8:40 a.m.",
+      "esp": "Pediatría"
+    },
+    {
+      "name": "Vargas Gil Mateo",
+      "phones": [
+        "3000756860"
+      ],
+      "date": "19-noviembre-2026",
+      "time": "9:00 a.m.",
+      "esp": "Pediatría"
+    },
+    {
+      "name": "Ramirez Soto Valentina",
+      "phones": [
+        "3000861589",
+        "3000869508"
+      ],
+      "date": "19-noviembre-2026",
+      "time": "9:20 a.m.",
+      "esp": "Pediatría"
+    },
+    {
+      "name": "Herrera Paz Daniel",
+      "phones": [
+        "3000966318"
+      ],
+      "date": "19-noviembre-2026",
+      "time": "9:40 a.m.",
+      "esp": "Pediatría"
+    },
+    {
+      "name": "Medina Rios Isabella",
+      "phones": [
+        "3001071047"
+      ],
+      "date": "19-noviembre-2026",
+      "time": "10:00 a.m.",
+      "esp": "Pediatría"
+    },
+    {
+      "name": "Suarez Cano Santiago",
+      "phones": [
+        "3001175776"
+      ],
+      "date": "19-noviembre-2026",
+      "time": "10:20 a.m.",
+      "esp": "Pediatría"
+    },
+    {
+      "name": "Ortiz Lara Mariana",
+      "phones": [
+        "3001280505",
+        "3001288424",
+        "3001296343"
+      ],
+      "date": "19-noviembre-2026",
+      "time": "10:40 a.m.",
+      "esp": "Pediatría"
+    },
+    {
+      "name": "Cruz Nieto Samuel",
+      "phones": [
+        "3001385234"
+      ],
+      "date": "19-noviembre-2026",
+      "time": "11:00 a.m.",
+      "esp": "Pediatría"
+    },
+    {
+      "name": "Reyes Parra Lucia",
+      "phones": [
+        "3001489963",
+        "3001497882"
+      ],
+      "date": "19-noviembre-2026",
+      "time": "11:20 a.m.",
+      "esp": "Pediatría"
+    },
+    {
+      "name": "Morales Arias Tomas",
+      "phones": [
+        "3001594692"
+      ],
+      "date": "19-noviembre-2026",
+      "time": "11:40 a.m.",
+      "esp": "Pediatría"
+    },
+    {
+      "name": "Jimenez Salas Emma",
+      "phones": [
+        "3001699421",
+        "3001707340",
+        "3001715259"
+      ],
+      "date": "19-noviembre-2026",
+      "time": "12:00 p.m.",
+      "esp": "Pediatría"
+    },
+    {
+      "name": "Navarro Pinto David",
+      "phones": [
+        "3001804150",
+        "3001812069",
+        "3001819988"
+      ],
+      "date": "19-noviembre-2026",
+      "time": "12:20 p.m.",
+      "esp": "Pediatría"
+    },
+    {
+      "name": "Silva Romero Paula",
+      "phones": [
+        "3001908879",
+        "3001916798"
+      ],
+      "date": "19-noviembre-2026",
+      "time": "12:40 p.m.",
+      "esp": "Pediatría"
+    }
+  ]
+}

@@ -1,0 +1,164 @@
+{
+  "place": "Hospital San Felix La Dorada",
+  "lines": [
+    "ESE HOSPITAL SAN FELIX LA DORADA",
+    "AGENDA MEDICA Pag. 1",
+    "Fecha 17/11/2026",
+    "NOMBRE DEL MEDICO",
+    "MEDICO :",
+    "ESPECIALIDAD : GINECOLOGIA",
+    "Fecha: 18-noviembre-2026",
+    "Tipo Cita : Normal",
+    "Hora Historia Nombre Servicio Entidad Teléfono",
+    "08:00:00a.m. 13692581 GOMEZ RUIZ ANA MARIA 890350 - CONSULTA DE CONTROL O DE SEGUIMIENTO ENTIDAD PROMOTORA DE 3000128486- 3000136405",
+    "POR ESPECIALISTA EN GINECOLOGIA Y OBSTETRICIA SALUD FAMISANAR SAS",
+    "08:20:00a.m. 20369258 PEREZ LOPEZ JUAN CARLOS 890350 - CONSULTA DE CONTROL O DE SEGUIMIENTO ENTIDAD PROMOTORA DE 3000233215",
+    "POR ESPECIALISTA EN GINECOLOGIA Y OBSTETRICIA SALUD FAMISANAR SAS",
+    "08:40:00a.m. 37036925 MUÑOZ DIAZ LAURA 890350 - CONSULTA DE CONTROL O DE SEGUIMIENTO NUEVA EPS 3000337944 3000345863",
+    "POR ESPECIALISTA EN GINECOLOGIA Y OBSTETRICIA 06/04",
+    "09:00:00a.m. 4470369258 TORRES VEGA CAMILA ANDREA 890250 - CONSULTA DE PRIMERA VEZ POR ENTIDAD PROMOTORA DE 3000442673 3000450592 -",
+    "ESPECIALISTA EN GINECOLOGIA Y OBSTETRICIA SALUD FAMISANAR SAS 3000458511",
+    "09:20:00a.m. 51470369 ROJAS MORA PEDRO 890350 - CONSULTA DE CONTROL O DE SEGUIMIENTO ENTIDAD PROMOTORA DE 3000547402-3000555321",
+    "POR ESPECIALISTA EN GINECOLOGIA Y OBSTETRICIA SALUD FAMISANAR SAS",
+    "09:40:00a.m. 68147036 CASTRO LEON SOFIA 890350 - CONSULTA DE CONTROL O DE SEGUIMIENTO FIDEICOMISOS PATRIMONIOS 3000652131",
+    "POR ESPECIALISTA EN GINECOLOGIA Y OBSTETRICIA AUTONOMOS FIDUCIARIA LA",
+    "PREVISORA",
+    "10:00:00a.m. 75814703 VARGAS GIL MATEO 890250 - CONSULTA DE PRIMERA VEZ POR ENTIDAD PROMOTORA DE 3000756860~",
+    "ESPECIALISTA EN GINECOLOGIA Y OBSTETRICIA SALUD FAMISANAR SAS 3000764779~ CONTACTO",
+    "10:20:00a.m. 82581470 RAMIREZ SOTO VALENTINA 890350 - CONSULTA DE CONTROL O DE SEGUIMIENTO ENTIDAD PROMOTORA DE 3000861589 3000869508",
+    "POR ESPECIALISTA EN GINECOLOGIA Y OBSTETRICIA SALUD FAMISANAR SAS",
+    "10:40:00a.m. 99258147 HERRERA PAZ DANIEL 890250 - CONSULTA DE PRIMERA VEZ POR ENTIDAD PROMOTORA DE 3000966318",
+    "ESPECIALISTA EN GINECOLOGIA Y OBSTETRICIA SALUD FAMISANAR SAS",
+    "ESPECIALIDAD : OBSTETRICIA",
+    "Fecha: 18-noviembre-2026",
+    "Tipo Cita : Normal",
+    "Hora Historia Nombre Servicio Entidad Teléfono",
+    "11:00:00a.m. 1692581470 MEDINA RIOS ISABELLA 890350 - CONSULTA DE CONTROL O DE SEGUIMIENTO ENTIDAD PROMOTORA DE 3001071047/3001078966",
+    "POR ESPECIALISTA EN GINECOLOGIA Y OBSTETRICIA SALUD FAMISANAR SAS",
+    "11:20:00a.m. 2369258147 SUAREZ CANO SANTIAGO 890350 - CONSULTA DE CONTROL O DE SEGUIMIENTO NUEVA EPS 3001175776+3001183695",
+    "POR ESPECIALISTA EN GINECOLOGIA Y OBSTETRICIA +3001191614",
+    "11:40:00a.m. 3036925814 ORTIZ LARA MARIANA 890350 - CONSULTA DE CONTROL O DE SEGUIMIENTO NUEVA EPS 3001280505+3001288424",
+    "POR ESPECIALISTA EN GINECOLOGIA Y OBSTETRICIA"
+  ],
+  "expected": [
+    {
+      "name": "Gomez Ruiz Ana Maria",
+      "phones": [
+        "3000128486",
+        "3000136405"
+      ],
+      "date": "18-noviembre-2026",
+      "time": "8:00 a.m.",
+      "esp": "Ginecología"
+    },
+    {
+      "name": "Perez Lopez Juan Carlos",
+      "phones": [
+        "3000233215"
+      ],
+      "date": "18-noviembre-2026",
+      "time": "8:20 a.m.",
+      "esp": "Ginecología"
+    },
+    {
+      "name": "Muñoz Diaz Laura",
+      "phones": [
+        "3000337944",
+        "3000345863"
+      ],
+      "date": "18-noviembre-2026",
+      "time": "8:40 a.m.",
+      "esp": "Ginecología"
+    },
+    {
+      "name": "Torres Vega Camila Andrea",
+      "phones": [
+        "3000442673",
+        "3000450592",
+        "3000458511"
+      ],
+      "date": "18-noviembre-2026",
+      "time": "9:00 a.m.",
+      "esp": "Ginecología"
+    },
+    {
+      "name": "Rojas Mora Pedro",
+      "phones": [
+        "3000547402",
+        "3000555321"
+      ],
+      "date": "18-noviembre-2026",
+      "time": "9:20 a.m.",
+      "esp": "Ginecología"
+    },
+    {
+      "name": "Castro Leon Sofia",
+      "phones": [
+        "3000652131"
+      ],
+      "date": "18-noviembre-2026",
+      "time": "9:40 a.m.",
+      "esp": "Ginecología"
+    },
+    {
+      "name": "Vargas Gil Mateo",
+      "phones": [
+        "3000756860",
+        "3000764779"
+      ],
+      "date": "18-noviembre-2026",
+      "time": "10:00 a.m.",
+      "esp": "Ginecología"
+    },
+    {
+      "name": "Ramirez Soto Valentina",
+      "phones": [
+        "3000861589",
+        "3000869508"
+      ],
+      "date": "18-noviembre-2026",
+      "time": "10:20 a.m.",
+      "esp": "Ginecología"
+    },
+    {
+      "name": "Herrera Paz Daniel",
+      "phones": [
+        "3000966318"
+      ],
+      "date": "18-noviembre-2026",
+      "time": "10:40 a.m.",
+      "esp": "Ginecología"
+    },
+    {
+      "name": "Medina Rios Isabella",
+      "phones": [
+        "3001071047",
+        "3001078966"
+      ],
+      "date": "18-noviembre-2026",
+      "time": "11:00 a.m.",
+      "esp": "Obstetricia"
+    },
+    {
+      "name": "Suarez Cano Santiago",
+      "phones": [
+        "3001175776",
+        "3001183695",
+        "3001191614"
+      ],
+      "date": "18-noviembre-2026",
+      "time": "11:20 a.m.",
+      "esp": "Obstetricia"
+    },
+    {
+      "name": "Ortiz Lara Mariana",
+      "phones": [
+        "3001280505",
+        "3001288424"
+      ],
+      "date": "18-noviembre-2026",
+      "time": "11:40 a.m.",
+      "esp": "Obstetricia"
+    }
+  ]
+}

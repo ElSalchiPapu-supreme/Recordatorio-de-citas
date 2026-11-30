@@ -1,0 +1,11 @@
+plugins {
+    // Si un plugin pide una versión de Java que no está instalada (las notificaciones piden Java 21),
+    // Gradle la descarga en su propia carpeta (~/.gradle/jdks) sin tocar el Java del sistema.
+    id 'org.gradle.toolchains.foojay-resolver-convention' version '1.0.0'
+}
+
+include ':app'
+include ':capacitor-cordova-android-plugins'
+project(':capacitor-cordova-android-plugins').projectDir = new File('./capacitor-cordova-android-plugins/')
+
+apply from: 'capacitor.settings.gradle'

@@ -1,0 +1,22 @@
+{
+  "name": "recordatorio-citas",
+  "version": "2.0.0",
+  "private": true,
+  "description": "App para recordar citas médicas a los pacientes por WhatsApp o llamada con un toque.",
+  "scripts": {
+    "test": "node --test \"test/**/*.test.js\"",
+    "build": "node scripts/build.js",
+    "fixture": "node scripts/make-fixture.js"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^8.6.3",
+    "jspdf": "^2.5.1",
+    "pdfjs-dist": "3.11.174",
+    "xlsx": "^0.18.5"
+  },
+  "dependencies": {
+    "@capacitor/android": "^8.6.3",
+    "@capacitor/core": "^8.6.3",
+    "@capacitor/local-notifications": "^8.3.1"
+  }
+}

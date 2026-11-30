@@ -1,0 +1,8 @@
+node_modules/
+dist/
+www/
+# Las agendas reales tienen datos de pacientes: nunca se guardan en el proyecto.
+*.pdf
+*.xlsx
+*.xls
+*.csv

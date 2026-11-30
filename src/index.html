@@ -1,0 +1,448 @@
+<title>Recordatorio de Citas</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<style>
+  /* Una columna para el celular: paneles de configuración arriba, barra fija con el resumen, tarjetas por paciente. */
+  :root {
+    --bg: #f3f6f6;
+    --surface: #ffffff;
+    --surface-2: #eef4f3;
+    --fg: #16302c;
+    --muted: #5d7a74;
+    --line: #dce6e3;
+    --accent: #0f766e;
+    --accent-soft: #d6ece8;
+    --on-accent: #ffffff;
+    --wa: #1f7f46;
+    --wa-soft: #dff3e6;
+    --call: #2563a8;
+    --call-soft: #dce9f7;
+    --ok: #15803d;
+    --ok-soft: #dcf3e3;
+    --bad: #b42318;
+    --bad-soft: #fbe3e0;
+    --warn: #a15c07;
+    --warn-soft: #fdf0d8;
+    --radius: 16px;
+    --shadow: 0 1px 2px rgba(16,48,44,.06), 0 6px 20px rgba(16,48,44,.06);
+    --font: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --display: "Space Grotesk", var(--font);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #0e1715; --surface: #152220; --surface-2: #1b2b28;
+      --fg: #e7f0ed; --muted: #9bb3ad; --line: #263834;
+      --accent: #45b3a6; --accent-soft: #163631; --on-accent: #0b1a17;
+      --wa: #3fc072; --wa-soft: #16301f;
+      --call: #6aa6e8; --call-soft: #152a3e;
+      --ok: #4ccb7b; --ok-soft: #163322;
+      --bad: #f2877c; --bad-soft: #3a1c19;
+      --warn: #e7a84a; --warn-soft: #36280f;
+      --shadow: 0 1px 2px rgba(0,0,0,.3), 0 6px 20px rgba(0,0,0,.35);
+      color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #0e1715; --surface: #152220; --surface-2: #1b2b28;
+    --fg: #e7f0ed; --muted: #9bb3ad; --line: #263834;
+    --accent: #45b3a6; --accent-soft: #163631; --on-accent: #0b1a17;
+    --wa: #3fc072; --wa-soft: #16301f;
+    --call: #6aa6e8; --call-soft: #152a3e;
+    --ok: #4ccb7b; --ok-soft: #163322;
+    --bad: #f2877c; --bad-soft: #3a1c19;
+    --warn: #e7a84a; --warn-soft: #36280f;
+    --shadow: 0 1px 2px rgba(0,0,0,.3), 0 6px 20px rgba(0,0,0,.35);
+    color-scheme: dark;
+  }
+
+  * { box-sizing: border-box; }
+  body { background: var(--bg); color: var(--fg); font-family: var(--font); line-height: 1.5; }
+  .wrap {
+    max-width: 640px; margin: 0 auto;
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+    padding-block: 18px 40px;
+  }
+  h1 { font-family: var(--display); font-weight: 700; font-size: 1.5rem; margin: 0; letter-spacing: -.01em; }
+  .sub { color: var(--muted); font-size: .9rem; margin: 2px 0 14px; }
+
+  button, .btn {
+    font-family: var(--font); font-size: .92rem; font-weight: 600;
+    border: 1px solid var(--line); background: var(--surface); color: var(--fg);
+    border-radius: 11px; padding: 9px 13px; cursor: pointer;
+    display: inline-flex; align-items: center; justify-content: center; gap: 7px; text-decoration: none;
+    transition: transform .06s ease, background .15s ease;
+  }
+  button:active, .btn:active { transform: scale(.97); }
+  button:focus-visible, .btn:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  button:disabled { opacity: .45; cursor: default; }
+  .btn-primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+  .btn-ghost { background: transparent; }
+  .small { font-size: .82rem; padding: 7px 11px; }
+  .danger { color: var(--bad); }
+  .armed { background: var(--bad-soft); border-color: var(--bad); color: var(--bad); }
+
+  /* Paneles */
+  details.panel {
+    background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+    padding: 4px 14px; margin-bottom: 14px; box-shadow: var(--shadow);
+  }
+  details.panel > summary {
+    list-style: none; cursor: pointer; font-weight: 600; padding: 10px 0;
+    display: flex; align-items: center; gap: 8px;
+  }
+  details.panel > summary::-webkit-details-marker { display: none; }
+  details.panel > summary .chev { margin-left: auto; color: var(--muted); transition: transform .2s; }
+  details.panel[open] > summary .chev { transform: rotate(180deg); }
+  .panel-body { padding-bottom: 14px; display: grid; gap: 12px; }
+  .sub-sec { display: grid; gap: 12px; }
+  .sub-sec + .sub-sec { border-top: 1px solid var(--line); padding-top: 14px; }
+  .sec-title { font-family: var(--display); font-size: 1rem; margin: 0; }
+
+  label.field { display: grid; gap: 5px; font-size: .82rem; font-weight: 600; color: var(--muted); }
+  input[type=text], input[type=tel], input[type=number], textarea, select {
+    font-family: var(--font); font-size: .95rem; color: var(--fg);
+    background: var(--surface-2); border: 1px solid var(--line); border-radius: 10px; padding: 9px 11px; width: 100%;
+    min-width: 0;
+  }
+  textarea { resize: vertical; min-height: 78px; line-height: 1.45; }
+  .hint { font-size: .78rem; color: var(--muted); font-weight: 400; }
+  .chips { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 5px; }
+  .chip {
+    font-size: .74rem; font-weight: 600; background: var(--accent-soft); color: var(--accent);
+    border-radius: 999px; padding: 4px 10px; border: none; cursor: pointer;
+  }
+  .chip.user { background: var(--surface-2); border: 1px solid var(--accent-soft); }
+  .row-btns { display: flex; gap: 8px; flex-wrap: wrap; }
+  .warn-note { font-size: .8rem; color: var(--warn); background: var(--warn-soft); border-radius: 10px; padding: 8px 10px; }
+  .preview { background: var(--surface-2); border-radius: 12px; padding: 10px 12px; }
+  .preview p { margin: 4px 0 0; font-size: .88rem; white-space: pre-wrap; }
+
+  .tag-list { display: grid; gap: 8px; }
+  .tag-row { display: grid; grid-template-columns: fit-content(8.5rem) minmax(0, 1fr) auto; gap: 8px; align-items: center; }
+  .tag-row code, .tag-key {
+    font-family: var(--font); font-size: .8rem; font-weight: 700; color: var(--accent);
+    overflow-wrap: anywhere;
+  }
+  .icon-btn { padding: 7px 10px; font-size: .8rem; color: var(--muted); background: transparent; }
+  .tag-add { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; gap: 8px; }
+  @media (max-width: 420px) { .tag-add { grid-template-columns: 1fr 1fr; } .tag-add button { grid-column: 1 / -1; } }
+
+  .dropzone {
+    border: 1.5px dashed var(--line); border-radius: 12px; padding: 18px; text-align: center;
+    background: var(--surface-2); color: var(--muted); font-size: .9rem;
+  }
+  .dropzone.drag { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
+
+  /* Barra fija */
+  .toolbar {
+    position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5;
+    background: var(--bg); padding-block: 10px 8px; margin-bottom: 8px;
+    display: grid; gap: 7px; border-bottom: 1px solid var(--line);
+  }
+  .send-tpl { display: flex; align-items: center; gap: 8px; font-size: .85rem; font-weight: 600; color: var(--muted); }
+  .send-tpl select { flex: 1; padding: 7px 9px; font-size: .9rem; font-weight: 600; color: var(--fg); }
+  .counter { font-size: .8rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+
+  .progress { height: 7px; background: var(--surface-2); border-radius: 999px; overflow: hidden; display: flex; }
+  .progress > i { display: block; height: 100%; width: 0; transition: width .35s ease; }
+  #pbConf { background: var(--ok); }
+  #pbAvis { background: var(--accent); }
+  #pbOther { background: var(--warn); }
+
+  .filter-row { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; align-items: center; }
+  .filter-row .lbl { font-size: .78rem; color: var(--muted); font-weight: 600; margin-right: 2px; }
+  .fchip {
+    font-size: .78rem; font-weight: 600; border: 1px solid var(--line); background: var(--surface);
+    color: var(--muted); border-radius: 999px; padding: 5px 11px; cursor: pointer;
+  }
+  .fchip.on { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+
+  /* Tarjetas */
+  .list { display: grid; gap: 10px; }
+  .card {
+    background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+    box-shadow: var(--shadow); padding: 13px 14px; display: grid; gap: 11px;
+  }
+  .card.closed { opacity: .66; }
+  .card-head { display: flex; align-items: flex-start; gap: 10px; justify-content: space-between; }
+  .who { min-width: 0; }
+  .who .name { font-weight: 700; font-size: 1.05rem; letter-spacing: -.01em; overflow-wrap: anywhere; }
+  .who .meta { font-size: .86rem; color: var(--muted); margin-top: 1px; }
+  .who .tel { font-size: .82rem; color: var(--muted); font-variant-numeric: tabular-nums; margin-top: 2px; user-select: all; }
+  .side { display: grid; gap: 6px; justify-items: end; flex-shrink: 0; }
+  .appt {
+    text-align: right; background: var(--accent-soft); color: var(--accent);
+    border-radius: 10px; padding: 6px 10px; font-weight: 600; font-size: .82rem; line-height: 1.3;
+  }
+  .appt .d { font-family: var(--display); font-size: .95rem; }
+  .pill { font-size: .72rem; font-weight: 700; border-radius: 999px; padding: 3px 9px; white-space: nowrap; }
+  .pill-pendiente { background: var(--surface-2); color: var(--muted); }
+  .pill-avisado { background: var(--accent-soft); color: var(--accent); }
+  .pill-confirmo { background: var(--ok-soft); color: var(--ok); }
+  .pill-cancelo { background: var(--bad-soft); color: var(--bad); }
+  .pill-nocontesta { background: var(--warn-soft); color: var(--warn); }
+
+  .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .act-wa { background: var(--wa-soft); border-color: transparent; color: var(--wa); }
+  .act-call { background: var(--call-soft); border-color: transparent; color: var(--call); }
+  .st-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+  .st-btn { font-size: .78rem; padding: 7px 6px; background: transparent; color: var(--muted); }
+  .st-btn[aria-pressed="true"][data-st="confirmo"] { background: var(--ok-soft); border-color: var(--ok); color: var(--ok); }
+  .st-btn[aria-pressed="true"][data-st="nocontesta"] { background: var(--warn-soft); border-color: var(--warn); color: var(--warn); }
+  .st-btn[aria-pressed="true"][data-st="cancelo"] { background: var(--bad-soft); border-color: var(--bad); color: var(--bad); }
+  .flag { font-size: .74rem; color: var(--warn); font-weight: 600; }
+
+  .more-phones { display: flex; flex-direction: column; gap: 6px; border-top: 1px dashed var(--line); padding-top: 9px; }
+  .ph-row { display: flex; align-items: center; gap: 8px; font-size: .83rem; }
+  .ph-row .num { color: var(--muted); font-variant-numeric: tabular-nums; flex: 1; min-width: 0; user-select: all; }
+  .ph-row .mini { padding: 5px 9px; border-radius: 9px; font-size: .78rem; }
+
+  .empty { text-align: center; color: var(--muted); padding: 40px 10px; display: grid; gap: 8px; }
+  .empty .big { font-family: var(--display); font-size: 1.1rem; color: var(--fg); }
+  .banner { background: var(--surface); border: 1px solid var(--warn); border-radius: 12px; padding: 11px 13px; margin-bottom: 12px; font-size: .84rem; display: flex; gap: 9px; align-items: flex-start; }
+  .note { font-size: .78rem; color: var(--muted); margin-top: 18px; text-align: center; line-height: 1.6; }
+  svg.ic { width: 17px; height: 17px; flex-shrink: 0; }
+
+  /* Aviso diario */
+  .check { display: flex; align-items: center; gap: 10px; font-weight: 600; font-size: .92rem; }
+  .check input { width: 20px; height: 20px; accent-color: var(--accent); }
+  .days { display: flex; gap: 6px; flex-wrap: wrap; }
+  .daychip { position: relative; }
+  .daychip input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+  .daychip span {
+    display: inline-flex; min-width: 2.6rem; justify-content: center; font-size: .82rem; font-weight: 700;
+    border: 1px solid var(--line); border-radius: 999px; padding: 6px 10px; color: var(--muted); background: var(--surface);
+  }
+  .daychip input:checked + span { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+  .daychip input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 2px; }
+  input[type=time] { font-family: var(--font); font-size: 1rem; color: var(--fg); background: var(--surface-2); border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; max-width: 9rem; }
+
+  /* Envío en serie */
+  .send-all { width: 100%; font-size: 1rem; padding: 12px; }
+  .batch {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 15; background: var(--surface);
+    border-top: 1px solid var(--line); box-shadow: 0 -8px 24px rgba(0,0,0,.12);
+    padding: 12px max(16px, env(safe-area-inset-right, 0px)) calc(12px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px));
+  }
+  .batch-in { max-width: 640px; margin: 0 auto; display: grid; gap: 10px; }
+  .batch-step { font-size: .8rem; color: var(--muted); font-weight: 600; }
+  .batch-name { font-family: var(--display); font-size: 1.1rem; font-weight: 700; overflow-wrap: anywhere; }
+  .batch-btns { display: grid; grid-template-columns: 1fr auto auto; gap: 8px; }
+  .batch-btns .btn-primary { font-size: 1rem; padding: 12px; }
+  body.batching .wrap { padding-bottom: 190px; }
+  body.batching .toast { bottom: calc(170px + env(safe-area-inset-bottom, 0px)); }
+
+  .toast {
+    position: fixed; left: 50%; transform: translateX(-50%); z-index: 20;
+    bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+    width: max-content; max-width: min(92vw, 520px); background: var(--fg); color: var(--bg);
+    border-radius: 12px; padding: 10px 14px; font-size: .88rem; box-shadow: var(--shadow);
+  }
+  .toast.error { background: var(--bad); color: #fff; }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+
+<div class="wrap">
+  <h1>Recordatorio de Citas</h1>
+  <p class="sub">Avísele a cada paciente con un toque, por WhatsApp o llamada.</p>
+
+  <details class="panel" id="panelData">
+    <summary>
+      <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2"/></svg>
+      Cargar lista de pacientes
+      <svg class="ic chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg>
+    </summary>
+    <div class="panel-body">
+      <div class="dropzone" id="drop">
+        <strong>Arrastre su archivo aquí</strong><br>
+        o <label style="color:var(--accent);font-weight:700;cursor:pointer;text-decoration:underline">elija un archivo<input type="file" id="file" accept=".xlsx,.xls,.csv,.pdf" hidden></label>
+        <div class="hint" style="margin-top:6px">Acepta la agenda en PDF, Excel (.xlsx, .xls) o CSV</div>
+      </div>
+      <p class="hint" id="shareHint" hidden style="margin:0">También puede tocar <strong>Compartir</strong> sobre la agenda en WhatsApp, el correo o Descargas y elegir <strong>Recordatorio de Citas</strong>.</p>
+      <label class="field">
+        …o pegue las celdas copiadas de Excel
+        <textarea id="paste" placeholder="Nombre	Teléfono	Fecha	Hora
+María López	3001234567	20 nov	10:00"></textarea>
+      </label>
+      <div class="row-btns" style="align-items:center">
+        <button class="btn-primary" id="loadPaste">Cargar lo pegado</button>
+        <span class="hint">La primera fila deben ser los títulos: Nombre, Teléfono, Fecha, Hora.</span>
+      </div>
+      <label class="field">
+        Código de país por defecto
+        <select id="cc">
+          <option value="57">Colombia (+57)</option>
+          <option value="52">México (+52)</option>
+          <option value="1">EE. UU. / Canadá (+1)</option>
+          <option value="54">Argentina (+54)</option>
+          <option value="51">Perú (+51)</option>
+          <option value="56">Chile (+56)</option>
+          <option value="34">España (+34)</option>
+          <option value="">Sin código (los números ya lo traen)</option>
+        </select>
+        <span class="hint">Se agrega a los teléfonos que no lo traigan.</span>
+      </label>
+      <label class="field" id="waAppField" hidden>
+        Abrir los mensajes con
+        <select id="waApp">
+          <option value="business">WhatsApp Business</option>
+          <option value="personal">WhatsApp</option>
+          <option value="auto">Que pregunte el teléfono</option>
+        </select>
+        <span class="hint" id="waAppHint"></span>
+      </label>
+    </div>
+  </details>
+
+  <details class="panel" id="panelMsg">
+    <summary>
+      <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>
+      Mensajes y etiquetas
+      <svg class="ic chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg>
+    </summary>
+    <div class="panel-body">
+      <section class="sub-sec" aria-labelledby="secTpl">
+        <h2 class="sec-title" id="secTpl">Plantillas de mensaje</h2>
+        <label class="field">
+          Plantilla
+          <select id="tplSelect"></select>
+        </label>
+        <label class="field">
+          Nombre de la plantilla
+          <input type="text" id="tplName" maxlength="40">
+        </label>
+        <label class="field">
+          Texto del mensaje
+          <textarea id="tpl" style="min-height:170px"></textarea>
+        </label>
+        <div id="tplWarn" class="warn-note" hidden></div>
+        <div>
+          <div class="hint">Toque una etiqueta para ponerla donde está el cursor:</div>
+          <div class="chips" id="chips"></div>
+        </div>
+        <div class="row-btns">
+          <button type="button" class="btn-ghost small" id="tplNew">+ Nueva plantilla</button>
+          <button type="button" class="btn-ghost small" id="tplReset">↺ Volver al texto original</button>
+          <button type="button" class="btn-ghost small danger" id="tplDelete">Eliminar plantilla</button>
+        </div>
+        <div class="preview">
+          <div class="hint" id="previewLbl">Así se verá el mensaje:</div>
+          <p id="preview"></p>
+        </div>
+      </section>
+
+      <section class="sub-sec" aria-labelledby="secTags">
+        <h2 class="sec-title" id="secTags">Mis etiquetas</h2>
+        <p class="hint" style="margin:0">Datos fijos que se ponen en el mensaje, como el hospital o el consultorio. Si una etiqueta queda vacía, su frase no se envía.</p>
+        <div id="tagList" class="tag-list"></div>
+        <div class="tag-add">
+          <input type="text" id="newTagKey" placeholder="Nombre, ej: doctor" aria-label="Nombre de la nueva etiqueta" maxlength="30">
+          <input type="text" id="newTagValue" placeholder="Valor, ej: Dra. Trujillo" aria-label="Valor de la nueva etiqueta">
+          <button type="button" class="btn-primary small" id="addTag">Agregar</button>
+        </div>
+        <div id="tagErr" class="warn-note" hidden></div>
+      </section>
+    </div>
+  </details>
+
+  <details class="panel" id="panelMore">
+    <summary>
+      <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22c5.5 0 10-4.5 10-10S17.5 2 12 2 2 6.5 2 12s4.5 10 10 10z"/><path d="M12 6v6l4 2"/></svg>
+      Aviso diario y respaldo
+      <svg class="ic chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg>
+    </summary>
+    <div class="panel-body">
+      <section class="sub-sec" id="secReminder" hidden aria-labelledby="secRemTitle">
+        <h2 class="sec-title" id="secRemTitle">Aviso diario</h2>
+        <p class="hint" style="margin:0">El teléfono le avisa a la hora elegida que es momento de enviar los recordatorios.</p>
+        <label class="check"><input type="checkbox" id="remOn"> Avisarme todos los días elegidos</label>
+        <label class="field">
+          Hora del aviso
+          <input type="time" id="remTime" value="16:00">
+        </label>
+        <div class="days" role="group" aria-label="Días del aviso" id="remDays">
+          <label class="daychip"><input type="checkbox" value="2" aria-label="Lunes"><span>Lu</span></label>
+          <label class="daychip"><input type="checkbox" value="3" aria-label="Martes"><span>Ma</span></label>
+          <label class="daychip"><input type="checkbox" value="4" aria-label="Miércoles"><span>Mi</span></label>
+          <label class="daychip"><input type="checkbox" value="5" aria-label="Jueves"><span>Ju</span></label>
+          <label class="daychip"><input type="checkbox" value="6" aria-label="Viernes"><span>Vi</span></label>
+          <label class="daychip"><input type="checkbox" value="7" aria-label="Sábado"><span>Sá</span></label>
+          <label class="daychip"><input type="checkbox" value="1" aria-label="Domingo"><span>Do</span></label>
+        </div>
+        <p class="hint" id="remStatus" style="margin:0"></p>
+      </section>
+
+      <section class="sub-sec" aria-labelledby="secBkTitle">
+        <h2 class="sec-title" id="secBkTitle">Respaldo de la configuración</h2>
+        <p class="hint" style="margin:0">Guarda sus etiquetas, plantillas y ajustes (no los pacientes). Sirve para pasarlos del enlace a la app, o a otro teléfono.</p>
+        <div class="row-btns">
+          <button type="button" class="btn-primary small" id="bkCopy">Copiar respaldo</button>
+          <button type="button" class="btn-ghost small" id="bkShare" hidden>Enviar respaldo…</button>
+        </div>
+        <label class="field">
+          Para restaurar, pegue aquí el respaldo
+          <textarea id="bkPaste" rows="3" placeholder="RECORDATORIO-CITAS:…"></textarea>
+        </label>
+        <button type="button" class="btn-ghost small" id="bkRestore" style="justify-self:start">Restaurar configuración</button>
+      </section>
+    </div>
+  </details>
+
+  <div id="reviewBanner" class="banner" hidden>
+    <svg class="ic" style="color:var(--warn);margin-top:1px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9v4m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/></svg>
+    <span>Datos leídos de un PDF: <strong>revise cada paciente</strong> antes de enviar.</span>
+  </div>
+
+  <div class="toolbar" id="toolbar" hidden>
+    <label class="send-tpl">Enviar <select id="sendTpl" aria-label="Plantilla que se envía"></select></label>
+    <div class="progress" aria-hidden="true"><i id="pbConf"></i><i id="pbAvis"></i><i id="pbOther"></i></div>
+    <span class="counter" id="counter"></span>
+  </div>
+
+  <div id="listActions" hidden style="display:grid;gap:8px;margin-bottom:10px">
+    <button class="btn-primary send-all" id="sendAll">Enviar a todos los que faltan</button>
+    <div class="row-btns">
+      <button class="btn-ghost small" id="pdfReport" hidden>Informe PDF</button>
+      <button class="btn-ghost small" id="copySummary">Copiar resumen</button>
+      <button class="btn-ghost small" id="clearDone">Reiniciar estados</button>
+      <button class="btn-ghost small" id="clearAll">Vaciar lista</button>
+    </div>
+  </div>
+  <div class="filter-row" id="statusFilter" hidden></div>
+  <div class="filter-row" id="dateFilter" hidden></div>
+
+  <div class="list" id="list"></div>
+
+  <div class="empty" id="empty">
+    <svg class="ic" style="width:40px;height:40px;color:var(--muted);margin:0 auto" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18" stroke-linecap="round"/></svg>
+    <div class="big" id="emptyTitle">Aún no hay pacientes</div>
+    <div id="emptyText">Abra <strong>“Cargar lista de pacientes”</strong> y suba la agenda o pegue las celdas.</div>
+  </div>
+
+  <p class="note">
+    La app abre WhatsApp o el marcador con el mensaje listo; usted solo presiona <em>Enviar</em> o <em>Llamar</em>.<br>
+    Los datos se quedan guardados solo en este teléfono.
+  </p>
+</div>
+
+<div id="batchBar" class="batch" hidden role="region" aria-label="Envío a todos">
+  <div class="batch-in">
+    <div>
+      <div class="batch-step" id="batchStep"></div>
+      <div class="batch-name" id="batchName"></div>
+    </div>
+    <div class="batch-btns">
+      <a class="btn btn-primary" id="batchGo" href="#" target="_blank" rel="noopener">Abrir WhatsApp</a>
+      <button type="button" class="btn-ghost small" id="batchSkip">Saltar</button>
+      <button type="button" class="btn-ghost small" id="batchStop">Terminar</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+<script src="core.js"></script>
+<script src="app.js"></script>
