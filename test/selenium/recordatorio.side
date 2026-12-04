@@ -1,0 +1,131 @@
+{
+  "id": "096c36c9-3f7e-4811-b872-635c6475ea24",
+  "version": "2.0",
+  "name": "Recordatorio de Citas",
+  "url": "http://localhost:8080",
+  "tests": [
+    {
+      "id": "c7c978e8-17a2-4c80-94d1-335dcbad2ccf",
+      "name": "Flujo principal: cargar agenda y confirmar",
+      "commands": [
+        {
+          "id": "0281a3bf-fe97-4380-b119-f17693b35c9d",
+          "comment": "Abrir la app",
+          "command": "open",
+          "target": "/index.html",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "a779dd13-14d5-4736-b777-bb961d52cde2",
+          "comment": "Tamaño tipo celular",
+          "command": "setWindowSize",
+          "target": "440x900",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "77c88c46-2d3a-437f-8b50-57869382a8d4",
+          "comment": "Empezar desde cero (borrar datos guardados)",
+          "command": "executeScript",
+          "target": "window.localStorage.clear()",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "9957d4bf-5086-4fd9-a8f6-1ebeec74e921",
+          "comment": "Recargar ya limpio (arranca con 3 pacientes de ejemplo)",
+          "command": "open",
+          "target": "/index.html",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "909c7299-a16e-4baf-bbbe-81e125cf5a31",
+          "comment": "Abrir el panel 'Cargar lista de pacientes'",
+          "command": "click",
+          "target": "css=#panelData > summary",
+          "targets": [
+            ["css=#panelData > summary", "css:finder"]
+          ],
+          "value": ""
+        },
+        {
+          "id": "4e7e789e-65a5-4732-8772-1cfeff616f94",
+          "comment": "Pegar una agenda de 4 pacientes en el cuadro de texto",
+          "command": "executeScript",
+          "target": "var t=document.getElementById('paste'); t.value='Nombre\\tTeléfono\\tFecha\\tHora\\nMaría López\\t3001234567\\t20 nov\\t10:00\\nJuan Carlos Pérez\\t3012345678\\t20 nov\\t10:20\\nLaura Muñoz\\t3023456789\\t20 nov\\t10:40\\nPedro Rojas\\t3034567890\\t20 nov\\t11:00'; t.dispatchEvent(new Event('input',{bubbles:true}));",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "2fb1e2c0-46ca-4ae6-afa6-084ef328b0c6",
+          "comment": "Cargar lo pegado",
+          "command": "click",
+          "target": "id=loadPaste",
+          "targets": [
+            ["id=loadPaste", "id"],
+            ["css=#loadPaste", "css:finder"]
+          ],
+          "value": ""
+        },
+        {
+          "id": "35b33792-2436-47cd-84a6-14c28ab044f7",
+          "comment": "Esperar a que aparezcan las 4 tarjetas de pacientes",
+          "command": "waitForElementPresent",
+          "target": "css=#list .card:nth-child(4)",
+          "targets": [
+            ["css=#list .card:nth-child(4)", "css:finder"]
+          ],
+          "value": "10000"
+        },
+        {
+          "id": "5f9e6f2e-daa0-4a9c-ba45-927486fb26a6",
+          "comment": "Verificar que el primer paciente es el que pegamos",
+          "command": "assertText",
+          "target": "css=#list .card:nth-child(1) .name",
+          "targets": [
+            ["css=#list .card:nth-child(1) .name", "css:finder"]
+          ],
+          "value": "María López"
+        },
+        {
+          "id": "99319c1b-6c3c-49ec-96d7-5e6ecfe12e0e",
+          "comment": "Marcar al primer paciente como 'Confirmó'",
+          "command": "click",
+          "target": "css=#list .card:nth-child(1) .st-btn[data-st=\"confirmo\"]",
+          "targets": [
+            ["css=#list .card:nth-child(1) .st-btn[data-st=\"confirmo\"]", "css:finder"]
+          ],
+          "value": ""
+        },
+        {
+          "id": "02eabfb5-be59-4ff4-8afa-7e21df8612ab",
+          "comment": "Verificar que el estado cambió a confirmado",
+          "command": "waitForElementPresent",
+          "target": "css=#list .card:nth-child(1) .pill-confirmo",
+          "targets": [
+            ["css=#list .card:nth-child(1) .pill-confirmo", "css:finder"]
+          ],
+          "value": "10000"
+        }
+      ]
+    }
+  ],
+  "suites": [
+    {
+      "id": "f9f00c1e-0cbd-48e5-8658-a96827d532ec",
+      "name": "Flujo principal",
+      "persistSession": false,
+      "parallel": false,
+      "timeout": 300,
+      "tests": [
+        "c7c978e8-17a2-4c80-94d1-335dcbad2ccf"
+      ]
+    }
+  ],
+  "urls": [
+    "http://localhost:8080"
+  ],
+  "plugins": []
+}

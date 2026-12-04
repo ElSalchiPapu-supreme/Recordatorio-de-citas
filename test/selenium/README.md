@@ -69,6 +69,47 @@ OK
 ====================================================
 ```
 
+## Versión Selenium IDE (`.side`)
+
+Además del script en Python, está el proyecto **[recordatorio.side](recordatorio.side)**
+para la extensión **Selenium IDE** (Chrome / Edge / Firefox), que recorre el
+mismo flujo de forma visual.
+
+### Pasos
+
+1. **Instalar** la extensión *Selenium IDE* en el navegador
+   (desde la Chrome Web Store o Firefox Add-ons).
+2. **Levantar la app** con el servidor incluido (declara UTF-8, imprescindible):
+
+   ```powershell
+   python test/selenium/servidor.py
+   ```
+
+   Déjalo corriendo; sirve en `http://localhost:8080`. (Si usas otro puerto con
+   `PORT`, cambia la URL base del proyecto en Selenium IDE.)
+3. **Abrir Selenium IDE** → *Open an existing project* → elegir
+   `test/selenium/recordatorio.side`.
+4. Pulsar **▶ Run** (o *Run all tests*). El test *"Flujo principal: cargar
+   agenda y confirmar"* abre la app, pega 4 pacientes, verifica que aparecen y
+   confirma al primero.
+
+### Qué hace cada comando
+
+| Comando | Objetivo | Para qué |
+|---------|----------|----------|
+| `open` | `/index.html` | abre la app |
+| `executeScript` | `localStorage.clear()` | empezar desde cero |
+| `click` | `#panelData > summary` | abre el panel de carga |
+| `executeScript` | pega la agenda de 4 pacientes | simula el pegado |
+| `click` | `loadPaste` | carga lo pegado |
+| `waitForElementPresent` | `#list .card:nth-child(4)` | espera las 4 tarjetas |
+| `assertText` | `.name` = "María López" | verifica el primer paciente |
+| `click` | botón `confirmo` | marca "Confirmó" |
+| `waitForElementPresent` | `.pill-confirmo` | verifica el cambio de estado |
+
+> **Nota:** Selenium IDE mide el **flujo** (funcional). Para los **tiempos de
+> respuesta** usa el script de Python, que imprime el reporte en milisegundos.
+
 ## Nota
 
 La prueba comprueba la *lógica* de la app (la propiedad `hidden` del cartel
