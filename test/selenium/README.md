@@ -85,8 +85,10 @@ mismo flujo de forma visual.
    python test/selenium/servidor.py
    ```
 
-   Déjalo corriendo; sirve en `http://localhost:8080`. (Si usas otro puerto con
-   `PORT`, cambia la URL base del proyecto en Selenium IDE.)
+   Déjalo corriendo; sirve en `http://localhost:8000`. (Si el puerto estuviera
+   ocupado o bloqueado por Windows, usa otro con `PORT`, p. ej.
+   `$env:PORT=8090; python test/selenium/servidor.py`, y cambia la URL base del
+   proyecto en Selenium IDE para que coincida.)
 3. **Abrir Selenium IDE** → *Open an existing project* → elegir
    `test/selenium/recordatorio.side`.
 4. Pulsar **▶ Run** (o *Run all tests*). El test *"Flujo principal: cargar

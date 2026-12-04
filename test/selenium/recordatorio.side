@@ -2,7 +2,7 @@
   "id": "096c36c9-3f7e-4811-b872-635c6475ea24",
   "version": "2.0",
   "name": "Recordatorio de Citas",
-  "url": "http://localhost:8080",
+  "url": "http://localhost:8000",
   "tests": [
     {
       "id": "c7c978e8-17a2-4c80-94d1-335dcbad2ccf",
@@ -125,7 +125,7 @@
     }
   ],
   "urls": [
-    "http://localhost:8080"
+    "http://localhost:8000"
   ],
   "plugins": []
 }

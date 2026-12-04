@@ -16,7 +16,7 @@ import http.server
 import os
 import socketserver
 
-PUERTO = int(os.environ.get("PORT", "8080"))
+PUERTO = int(os.environ.get("PORT", "8000"))
 DIR_SRC = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", "src"))
 
 
