@@ -45,21 +45,21 @@ test("agenda de pediatría: entidad de 3 renglones y teléfonos con espacios", (
 
 // ------------------------------------------------------------- teléfonos
 test("extractPhones: une números partidos por espacios", () => {
-  assert.deepEqual(RC.extractPhones("NUEVA EPS 311 3947822"), ["3113947822"]);
-  assert.deepEqual(RC.extractPhones("SALUD TOTAL S.A EPS 311 525 7594"), ["3115257594"]);
+  assert.deepEqual(RC.extractPhones("NUEVA EPS 300 0233215"), ["3000233215"]);
+  assert.deepEqual(RC.extractPhones("SALUD TOTAL S.A EPS 300 107 1047"), ["3001071047"]);
 });
 test("extractPhones: separa números pegados", () => {
-  assert.deepEqual(RC.extractPhones("3204387643+3105984797"), ["3204387643", "3105984797"]);
-  assert.deepEqual(RC.extractPhones("3028263060 --3128233282"), ["3028263060", "3128233282"]);
-  assert.deepEqual(RC.extractPhones("3232875955/3105882889"), ["3232875955", "3105882889"]);
+  assert.deepEqual(RC.extractPhones("3001175776+3001183695"), ["3001175776", "3001183695"]);
+  assert.deepEqual(RC.extractPhones("3001699421 --3001707340"), ["3001699421", "3001707340"]);
+  assert.deepEqual(RC.extractPhones("3001280505/3001288424"), ["3001280505", "3001288424"]);
 });
 test("extractPhones: ignora el código de servicio y otras cifras", () => {
   assert.deepEqual(RC.extractPhones("890383 - CONSULTA DE CONTROL POR ESPECIALISTA 19/03"), []);
 });
 test("cleanPhone y fmtPhone", () => {
-  assert.equal(RC.cleanPhone("3113947822", "57"), "573113947822");
-  assert.equal(RC.cleanPhone("+57 311 394 7822", "52"), "573113947822");
-  assert.equal(RC.fmtPhone("573113947822"), "+57 311 394 7822");
+  assert.equal(RC.cleanPhone("3000233215", "57"), "573000233215");
+  assert.equal(RC.cleanPhone("+57 300 023 3215", "52"), "573000233215");
+  assert.equal(RC.fmtPhone("573000233215"), "+57 300 023 3215");
 });
 
 // ---------------------------------------------------------------- fechas

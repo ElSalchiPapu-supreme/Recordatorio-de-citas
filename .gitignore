@@ -6,3 +6,6 @@ www/
 *.xlsx
 *.xls
 *.csv
+
+# Salida generada por SonarScanner (no es código fuente).
+.scannerwork/

@@ -67,7 +67,7 @@ async function main() {
     }));
   });
 
-  // Notas escritas junto a un teléfono ("3115106487~ YABY"): suelen ser nombres de contacto.
+  // Notas escritas junto a un teléfono ("3000764779~ CONTACTO"): suelen ser nombres de contacto.
   lines = lines.map((L) => L.replace(/~\s*[A-ZÑÁÉÍÓÚ]{2,}(?:\s+[A-ZÑÁÉÍÓÚ]{2,})*/g, "~ CONTACTO"));
 
   // 3) Nombre del médico: el renglón antes de "MEDICO :".

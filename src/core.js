@@ -43,7 +43,7 @@
     return "+" + cleaned;
   }
   // Celulares colombianos (10 dígitos que empiezan por 3), tolerando espacios, guiones,
-  // "+", "/", números pegados ("3204387643+3105984797") o partidos ("311 525 7594").
+  // "+", "/", números pegados ("3001175776+3001183695") o partidos ("300 107 1047").
   function extractPhones(tail) {
     tail = String(tail || "").replace(/^\s*\d{5,6}\s*-/, "");   // quitar el código de servicio inicial
     var phones = [], runs = tail.match(/3\d[\d\s.\-+\/]{6,}/g) || [];
