@@ -5,13 +5,32 @@ Verifica el **flujo principal** y mide la **velocidad de respuesta** de la app.
 
 ## Qué prueba
 
-| Paso | Qué hace | Qué verifica |
-|------|----------|--------------|
-| 1 | Abre la app en el navegador | Carga correcta (título, `core.js` ok) + tiempo de carga |
-| 2 | Pega una agenda de 4 pacientes y da *"Cargar lo pegado"* | Aparecen las 4 tarjetas, el contador y el nombre correcto + tiempo de respuesta |
-| 3 | Marca un paciente como *"Confirmó"* | El estado cambia a confirmado + tiempo de respuesta |
+Son **15 casos** que recorren casi toda la app (⏱ = además mide el tiempo):
 
-Al terminar imprime un **reporte de tiempos** (en milisegundos) de cada paso.
+| # | Qué hace | Qué verifica |
+|---|----------|--------------|
+| 1 | Abre la app | Carga correcta (título, `core.js` ok) ⏱ |
+| 2 | Pega una agenda de 4 pacientes y da *"Cargar lo pegado"* | Aparecen las 4 tarjetas, el contador y el nombre ⏱ |
+| 3 | Rellena la etiqueta `{lugar}` | El mensaje muestra el lugar ⏱ |
+| 4 | Rellena la etiqueta `{consultorio}` | El mensaje muestra el consultorio |
+| 5 | Cambia el texto del mensaje | El preview refleja el nuevo texto + el nombre del paciente |
+| 6 | Cambia de plantilla (*Segundo aviso*) | El preview cambia de plantilla |
+| 7 | Agrega una etiqueta nueva `{garaje}` | Aparece el campo y el chip de la etiqueta |
+| 8 | *"Enviar a todos"* | Se abre la barra de envío en serie (1 de 4) |
+| 9 | Marca *Avisado* (al tocar WhatsApp) | El estado pasa a Avisado ⏱ |
+| 10 | Marca *Confirmó* | El estado pasa a Confirmó ⏱ |
+| 11 | Marca *Canceló* | El estado pasa a Canceló |
+| 12 | Marca *No contesta* | El estado pasa a No contesta |
+| 13 | Filtra por *Confirmaron* | Queda solo la tarjeta confirmada ⏱ |
+| 14 | *Reiniciar estados* | Todos vuelven a "por avisar" |
+| 15 | *Vaciar la lista* | La lista queda vacía ⏱ |
+
+Al terminar imprime un **reporte de tiempos** (en milisegundos) de los pasos marcados con ⏱.
+
+> **Sobre lo pedido:** la app **no** tiene un estado "cambio de fecha" (los
+> estados reales son *Avisado, Confirmó, No contesta, Canceló*), ni permite
+> borrar **un solo** paciente; por eso el caso 15 prueba *Vaciar la lista*
+> (borra todos), que es la opción de borrado que ofrece la app.
 
 ## Requisitos
 
@@ -53,21 +72,29 @@ $env:SELENIUM_HEADLESS=1; python test/selenium/test_recordatorio_selenium.py
 ## Ejemplo de salida
 
 ```
-test_1_carga_de_la_pagina ... ok
-test_2_cargar_lista_pegada ... ok
-test_3_cambiar_estado_confirmo ... ok
+test_01_carga_de_la_pagina ... ok
+test_02_cargar_lista_pegada ... ok
+...
+test_15_vaciar_lista ... ok
 
-Ran 3 tests in 3.7s
+Ran 15 tests in 4.5s
 OK
 
 ====================================================
   REPORTE DE VELOCIDAD DE RESPUESTA
 ====================================================
-  1. Abrir la página                     52.1 ms
-  2. Cargar lista pegada                  72.9 ms
-  3. Marcar 'Confirmó'                    67.2 ms
+  1. Abrir la página                     40.3 ms
+  2. Cargar lista pegada                  59.9 ms
+  3. Rellenar etiqueta {lugar}            12.3 ms
+  9. Marcar 'Avisado'                    556.8 ms
+  10. Marcar 'Confirmó'                   22.8 ms
+  13. Filtrar por 'Confirmaron'           15.5 ms
+  15. Vaciar la lista                     25.4 ms
 ====================================================
 ```
+
+> *"Marcar Avisado"* tarda más (~0,5 s) a propósito: la app espera un momento
+> antes de refrescar la lista tras tocar WhatsApp.
 
 ## Versión Selenium IDE (`.side`)
 
@@ -91,26 +118,20 @@ mismo flujo de forma visual.
    proyecto en Selenium IDE para que coincida.)
 3. **Abrir Selenium IDE** → *Open an existing project* → elegir
    `test/selenium/recordatorio.side`.
-4. Pulsar **▶ Run** (o *Run all tests*). El test *"Flujo principal: cargar
-   agenda y confirmar"* abre la app, pega 4 pacientes, verifica que aparecen y
-   confirma al primero.
+4. Pulsar **▶ Run** (o *Run all tests*). El test *"Pruebas completas…"* recorre
+   los mismos 15 casos del script de Python, de forma visual: carga la agenda,
+   rellena las etiquetas, cambia el mensaje y la plantilla, agrega una etiqueta,
+   abre *"Enviar a todos"*, marca los 4 estados, filtra, reinicia y vacía la
+   lista. Cada comando se pinta verde si pasó.
 
-### Qué hace cada comando
-
-| Comando | Objetivo | Para qué |
-|---------|----------|----------|
-| `open` | `/index.html` | abre la app |
-| `executeScript` | `localStorage.clear()` | empezar desde cero |
-| `click` | `#panelData > summary` | abre el panel de carga |
-| `executeScript` | pega la agenda de 4 pacientes | simula el pegado |
-| `click` | `loadPaste` | carga lo pegado |
-| `waitForElementPresent` | `#list .card:nth-child(4)` | espera las 4 tarjetas |
-| `assertText` | `.name` = "María López" | verifica el primer paciente |
-| `click` | botón `confirmo` | marca "Confirmó" |
-| `waitForElementPresent` | `.pill-confirmo` | verifica el cambio de estado |
-
-> **Nota:** Selenium IDE mide el **flujo** (funcional). Para los **tiempos de
-> respuesta** usa el script de Python, que imprime el reporte en milisegundos.
+> **Detalles del proyecto `.side`:** algunos controles se accionan con
+> `executeScript` (un `.click()` por JavaScript) para evitar los
+> *"element click intercepted"* cuando la barra fija o un toast tapan el botón;
+> y el preview se comprueba con patrones `glob:*…*`. Es el mismo criterio del
+> script de Python.
+>
+> Selenium IDE mide el **flujo** (funcional). Para los **tiempos de respuesta**
+> usa el script de Python, que imprime el reporte en milisegundos.
 
 ## Nota
 

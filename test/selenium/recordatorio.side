@@ -1,15 +1,15 @@
 {
-  "id": "096c36c9-3f7e-4811-b872-635c6475ea24",
+  "id": "077effbf-2f55-425b-be17-f344f61de708",
   "version": "2.0",
   "name": "Recordatorio de Citas",
   "url": "http://localhost:8000",
   "tests": [
     {
-      "id": "c7c978e8-17a2-4c80-94d1-335dcbad2ccf",
-      "name": "Flujo principal: cargar agenda y confirmar",
+      "id": "902a7d94-f44e-4298-8707-a949b56b52b7",
+      "name": "Pruebas completas: carga, etiquetas, mensaje, estados, filtros y borrado",
       "commands": [
         {
-          "id": "0281a3bf-fe97-4380-b119-f17693b35c9d",
+          "id": "607f4e10-4eca-452d-ac5c-2666ad4374ee",
           "comment": "Abrir la app",
           "command": "open",
           "target": "/index.html",
@@ -17,7 +17,7 @@
           "value": ""
         },
         {
-          "id": "a779dd13-14d5-4736-b777-bb961d52cde2",
+          "id": "540bd994-144c-47c6-addb-697d2c40ade3",
           "comment": "Tamaño tipo celular",
           "command": "setWindowSize",
           "target": "440x900",
@@ -25,88 +25,331 @@
           "value": ""
         },
         {
-          "id": "77c88c46-2d3a-437f-8b50-57869382a8d4",
-          "comment": "Empezar desde cero (borrar datos guardados)",
+          "id": "19613652-864e-47cb-b127-2010724af835",
+          "comment": "Empezar desde cero",
           "command": "executeScript",
           "target": "window.localStorage.clear()",
           "targets": [],
           "value": ""
         },
         {
-          "id": "9957d4bf-5086-4fd9-a8f6-1ebeec74e921",
-          "comment": "Recargar ya limpio (arranca con 3 pacientes de ejemplo)",
+          "id": "a578dba0-0266-43fe-a71b-2cf3d1dd43a0",
+          "comment": "Recargar limpio (3 ejemplos)",
           "command": "open",
           "target": "/index.html",
           "targets": [],
           "value": ""
         },
         {
-          "id": "909c7299-a16e-4baf-bbbe-81e125cf5a31",
-          "comment": "Abrir el panel 'Cargar lista de pacientes'",
+          "id": "cd079020-ebdb-46f6-ae67-8ced478592c4",
+          "comment": "Abrir panel 'Cargar lista'",
           "command": "click",
           "target": "css=#panelData > summary",
-          "targets": [
-            ["css=#panelData > summary", "css:finder"]
-          ],
-          "value": ""
-        },
-        {
-          "id": "4e7e789e-65a5-4732-8772-1cfeff616f94",
-          "comment": "Pegar una agenda de 4 pacientes en el cuadro de texto",
-          "command": "executeScript",
-          "target": "var t=document.getElementById('paste'); t.value='Nombre\\tTeléfono\\tFecha\\tHora\\nMaría López\\t3001234567\\t20 nov\\t10:00\\nJuan Carlos Pérez\\t3012345678\\t20 nov\\t10:20\\nLaura Muñoz\\t3023456789\\t20 nov\\t10:40\\nPedro Rojas\\t3034567890\\t20 nov\\t11:00'; t.dispatchEvent(new Event('input',{bubbles:true}));",
           "targets": [],
           "value": ""
         },
         {
-          "id": "2fb1e2c0-46ca-4ae6-afa6-084ef328b0c6",
+          "id": "6fec6368-b869-42c5-b171-b82184d68c81",
+          "comment": "Pegar agenda de 4 pacientes",
+          "command": "executeScript",
+          "target": "var t=document.getElementById('paste'); t.value=\"Nombre\\tTel\\u00e9fono\\tFecha\\tHora\\nMar\\u00eda L\\u00f3pez\\t3001234567\\t20 nov\\t10:00\\nJuan Carlos P\\u00e9rez\\t3012345678\\t20 nov\\t10:20\\nLaura Mu\\u00f1oz\\t3023456789\\t20 nov\\t10:40\\nPedro Rojas\\t3034567890\\t20 nov\\t11:00\"; t.dispatchEvent(new Event('input',{bubbles:true}));",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "ac494dbd-88f6-4cde-9812-b411d67888bc",
           "comment": "Cargar lo pegado",
           "command": "click",
           "target": "id=loadPaste",
-          "targets": [
-            ["id=loadPaste", "id"],
-            ["css=#loadPaste", "css:finder"]
-          ],
+          "targets": [],
           "value": ""
         },
         {
-          "id": "35b33792-2436-47cd-84a6-14c28ab044f7",
-          "comment": "Esperar a que aparezcan las 4 tarjetas de pacientes",
+          "id": "8fbdaabb-e2d7-4b41-be49-f0219a77ee7e",
+          "comment": "Esperar las 4 tarjetas",
           "command": "waitForElementPresent",
           "target": "css=#list .card:nth-child(4)",
-          "targets": [
-            ["css=#list .card:nth-child(4)", "css:finder"]
-          ],
+          "targets": [],
           "value": "10000"
         },
         {
-          "id": "5f9e6f2e-daa0-4a9c-ba45-927486fb26a6",
-          "comment": "Verificar que el primer paciente es el que pegamos",
+          "id": "4c490f76-2865-4434-ae91-3540b2f928b7",
+          "comment": "Primer paciente correcto",
           "command": "assertText",
           "target": "css=#list .card:nth-child(1) .name",
-          "targets": [
-            ["css=#list .card:nth-child(1) .name", "css:finder"]
-          ],
+          "targets": [],
           "value": "María López"
         },
         {
-          "id": "99319c1b-6c3c-49ec-96d7-5e6ecfe12e0e",
-          "comment": "Marcar al primer paciente como 'Confirmó'",
+          "id": "dc6db31a-5a19-4406-a095-a51fab0a0abd",
+          "comment": "Abrir panel 'Mensajes y etiquetas'",
           "command": "click",
-          "target": "css=#list .card:nth-child(1) .st-btn[data-st=\"confirmo\"]",
-          "targets": [
-            ["css=#list .card:nth-child(1) .st-btn[data-st=\"confirmo\"]", "css:finder"]
-          ],
+          "target": "css=#panelMsg > summary",
+          "targets": [],
           "value": ""
         },
         {
-          "id": "02eabfb5-be59-4ff4-8afa-7e21df8612ab",
-          "comment": "Verificar que el estado cambió a confirmado",
+          "id": "f9c5244d-5ef9-4be1-a053-9a182fcb6e71",
+          "comment": "Rellenar {lugar}",
+          "command": "executeScript",
+          "target": "var i=document.getElementById(\"tagv-lugar\"); i.value=\"Hospital San F\\u00e9lix\"; i.dispatchEvent(new Event('input',{bubbles:true}));",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "5fbc1f41-f8bf-4ce3-983d-1edcd0d284f5",
+          "comment": "Rellenar {consultorio}",
+          "command": "executeScript",
+          "target": "var i=document.getElementById(\"tagv-consultorio\"); i.value=\"201\"; i.dispatchEvent(new Event('input',{bubbles:true}));",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "d8982da2-eca9-4e4d-b714-3eb7d97e540c",
+          "comment": "El mensaje muestra lugar y consultorio",
+          "command": "assertText",
+          "target": "id=preview",
+          "targets": [],
+          "value": "glob:*Hospital San Félix*201*"
+        },
+        {
+          "id": "82f903eb-410c-4ed0-8e36-c951760d3db9",
+          "comment": "Cambiar el texto del mensaje",
+          "command": "executeScript",
+          "target": "var i=document.getElementById(\"tpl\"); i.value=\"Hola {nombre}, le recordamos su cita {cuando}. PRUEBA-SELENIUM-OK\"; i.dispatchEvent(new Event('input',{bubbles:true}));",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "16f37bec-c9bd-4dd5-b504-09cf392aeabc",
+          "comment": "El preview refleja el nuevo mensaje",
+          "command": "assertText",
+          "target": "id=preview",
+          "targets": [],
+          "value": "glob:*PRUEBA-SELENIUM-OK*"
+        },
+        {
+          "id": "2fe2d4bc-c643-40a0-9539-3491d6dabe6f",
+          "comment": "Cambiar a plantilla 'Segundo aviso'",
+          "command": "executeScript",
+          "target": "var s=document.getElementById(\"tplSelect\"); s.value=\"segundo\"; s.dispatchEvent(new Event('change',{bubbles:true}));",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "abdd6da1-d9e4-45f0-a71d-71a74e0ab45e",
+          "comment": "El preview cambió de plantilla",
+          "command": "assertText",
+          "target": "id=preview",
+          "targets": [],
+          "value": "glob:*de nuevo*"
+        },
+        {
+          "id": "37f31836-9114-4a67-8168-b6c8a45460f3",
+          "comment": "Agregar etiqueta nueva {garaje}",
+          "command": "executeScript",
+          "target": "document.getElementById('newTagKey').value='garaje';document.getElementById('newTagValue').value='Sí, gratis';document.getElementById('addTag').click();",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "1d6a8384-8a3d-4d8f-908b-19c132daeba7",
+          "comment": "La etiqueta nueva aparece",
           "command": "waitForElementPresent",
+          "target": "id=tagv-garaje",
+          "targets": [],
+          "value": "10000"
+        },
+        {
+          "id": "d59dc972-2ed2-40f7-b765-9675ede789c5",
+          "comment": "Enviar a todos (barra de envío)",
+          "command": "click",
+          "target": "id=sendAll",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "e079ed33-ebe3-418e-9e39-213df25797b1",
+          "comment": "Aparece la barra de envío",
+          "command": "waitForElementPresent",
+          "target": "id=batchBar",
+          "targets": [],
+          "value": "10000"
+        },
+        {
+          "id": "dd7bca01-2627-4a99-8d82-b62b86ae9672",
+          "comment": "Van 1 de 4",
+          "command": "assertText",
+          "target": "id=batchStep",
+          "targets": [],
+          "value": "glob:*de 4*"
+        },
+        {
+          "id": "cbe929c6-b09d-419a-b2a6-113e89883d8b",
+          "comment": "Terminar el envío en serie",
+          "command": "click",
+          "target": "id=batchStop",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "02fa041c-4222-49ca-aea8-98c90d33ab5d",
+          "comment": "Evitar que WhatsApp abra otra pestaña",
+          "command": "executeScript",
+          "target": "var a=document.querySelector(\"#list .card:nth-child(1) .act-wa\");a.removeAttribute('href');a.removeAttribute('target');",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "9804d04b-0a5f-4a32-9329-d94e5160d888",
+          "comment": "Tocar WhatsApp -> Avisado",
+          "command": "click",
+          "target": "css=#list .card:nth-child(1) .act-wa",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "af683897-6172-4567-a43b-d43b98d83720",
+          "comment": "Paciente 1 = Avisado",
+          "command": "waitForElementPresent",
+          "target": "css=#list .card:nth-child(1) .pill-avisado",
+          "targets": [],
+          "value": "10000"
+        },
+        {
+          "id": "140f8931-4e4f-4c5c-aa0e-4600aaf62168",
+          "comment": "Paciente 2 -> Confirmó",
+          "command": "executeScript",
+          "target": "document.querySelector(\"#list .card:nth-child(2) .st-btn[data-st='confirmo']\").click();",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "3a005f0c-be8c-44a5-8dda-00cdfcadd14e",
+          "comment": "Paciente 2 = Confirmó",
+          "command": "waitForElementPresent",
+          "target": "css=#list .card:nth-child(2) .pill-confirmo",
+          "targets": [],
+          "value": "10000"
+        },
+        {
+          "id": "e1bae02e-0930-47f3-bfdf-ba455aaff554",
+          "comment": "Paciente 3 -> Canceló",
+          "command": "executeScript",
+          "target": "document.querySelector(\"#list .card:nth-child(3) .st-btn[data-st='cancelo']\").click();",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "9a4b9870-3718-41cc-8e36-f417a75fafa9",
+          "comment": "Paciente 3 = Canceló",
+          "command": "waitForElementPresent",
+          "target": "css=#list .card:nth-child(3) .pill-cancelo",
+          "targets": [],
+          "value": "10000"
+        },
+        {
+          "id": "7881f07e-9557-40d0-a15e-94b28641db72",
+          "comment": "Paciente 4 -> No contesta",
+          "command": "executeScript",
+          "target": "document.querySelector(\"#list .card:nth-child(4) .st-btn[data-st='nocontesta']\").click();",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "9b68d43e-b312-415f-8fd6-de649ec81faf",
+          "comment": "Paciente 4 = No contesta",
+          "command": "waitForElementPresent",
+          "target": "css=#list .card:nth-child(4) .pill-nocontesta",
+          "targets": [],
+          "value": "10000"
+        },
+        {
+          "id": "3d543a7e-9df4-465f-8a37-b9479daf1428",
+          "comment": "Filtrar por 'Confirmaron'",
+          "command": "executeScript",
+          "target": "document.querySelector(\"#statusFilter [data-status='confirmo']\").click();",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "b639fa20-04fb-4ee4-801f-cc0d71ec4fa4",
+          "comment": "Queda solo el confirmado",
+          "command": "assertElementPresent",
           "target": "css=#list .card:nth-child(1) .pill-confirmo",
-          "targets": [
-            ["css=#list .card:nth-child(1) .pill-confirmo", "css:finder"]
-          ],
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "da841070-c231-4e7b-93a3-67a3ad932f52",
+          "comment": "Solo hay 1 tarjeta tras filtrar",
+          "command": "assertElementNotPresent",
+          "target": "css=#list .card:nth-child(2)",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "e5817572-7b97-4004-b6d3-00f8b6266d8b",
+          "comment": "Volver a 'Todos'",
+          "command": "executeScript",
+          "target": "document.querySelector(\"#statusFilter [data-status='']\").click();",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "c8db68d4-2b80-432f-97ff-84590de885e9",
+          "comment": "Vuelven las 4 tarjetas",
+          "command": "waitForElementPresent",
+          "target": "css=#list .card:nth-child(4)",
+          "targets": [],
+          "value": "10000"
+        },
+        {
+          "id": "1258de67-1bb0-4456-bb06-ebfeaa859486",
+          "comment": "Reiniciar estados (toque 1: arma)",
+          "command": "executeScript",
+          "target": "document.querySelector(\"#clearDone\").click();",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "a7bde2a2-1387-4d09-ad4a-e15e2a766bcc",
+          "comment": "Reiniciar estados (toque 2: confirma)",
+          "command": "executeScript",
+          "target": "document.querySelector(\"#clearDone\").click();",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "d0cf928f-fbbe-49b7-ac1a-0a1cb7647d28",
+          "comment": "Todos vuelven a 'por avisar'",
+          "command": "waitForElementNotPresent",
+          "target": "css=#list .pill-confirmo",
+          "targets": [],
+          "value": "10000"
+        },
+        {
+          "id": "dda7cba6-c961-4b51-b0c6-2a4c88ba408b",
+          "comment": "Vaciar lista (toque 1: arma)",
+          "command": "executeScript",
+          "target": "document.querySelector(\"#clearAll\").click();",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "94ba1d74-700e-40ca-9544-7d6c0ba765a6",
+          "comment": "Vaciar lista (toque 2: confirma)",
+          "command": "executeScript",
+          "target": "document.querySelector(\"#clearAll\").click();",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "8df769e5-3961-4ce9-b63e-b6408c222ec9",
+          "comment": "La lista queda vacía",
+          "command": "waitForElementNotPresent",
+          "target": "css=#list .card",
+          "targets": [],
           "value": "10000"
         }
       ]
@@ -114,13 +357,13 @@
   ],
   "suites": [
     {
-      "id": "f9f00c1e-0cbd-48e5-8658-a96827d532ec",
-      "name": "Flujo principal",
+      "id": "d4b1831b-1d7d-4c9f-89b6-13acc934c667",
+      "name": "Pruebas completas",
       "persistSession": false,
       "parallel": false,
       "timeout": 300,
       "tests": [
-        "c7c978e8-17a2-4c80-94d1-335dcbad2ccf"
+        "902a7d94-f44e-4298-8707-a949b56b52b7"
       ]
     }
   ],

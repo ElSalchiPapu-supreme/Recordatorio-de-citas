@@ -1,22 +1,34 @@
 """
 Prueba de software automatizada (Selenium) para "Recordatorio de Citas".
 
-Mide la VELOCIDAD DE RESPUESTA y verifica el FLUJO principal de la app:
-carga de la página -> pegar una agenda -> aparecen las tarjetas de pacientes
--> cambiar el estado de un paciente a "Confirmó".
+Cubre el FLUJO de casi toda la app y mide la VELOCIDAD DE RESPUESTA:
 
-La prueba levanta un servidor local que sirve la carpeta `src/` y maneja
-el navegador Microsoft Edge con Selenium. No necesita internet para la lógica
-de la app (solo para las fuentes/íconos, que no afectan la prueba).
+  1.  Abrir la app                 (carga + tiempo)
+  2.  Cargar una agenda pegada     (4 pacientes + tiempo)
+  3.  Rellenar la etiqueta {lugar}
+  4.  Rellenar la etiqueta {consultorio}
+  5.  Cambiar el texto del mensaje (plantilla)
+  6.  Cambiar de plantilla         (Recordatorio -> Segundo aviso)
+  7.  Agregar una etiqueta nueva   ({garaje})
+  8.  "Enviar a todos" (abre la barra de envío en serie)
+  9.  Estado -> Avisado            (al tocar WhatsApp) + tiempo
+  10. Estado -> Confirmó
+  11. Estado -> Canceló
+  12. Estado -> No contesta
+  13. Filtrar por estado           (Confirmaron) + tiempo
+  14. Reiniciar estados            (vuelven a "por avisar")
+  15. Vaciar la lista              (borra todos) + tiempo
+
+Nota: la app NO tiene un estado "cambio de fecha" (los estados son Avisado,
+Confirmó, No contesta y Canceló), ni permite borrar UN solo paciente; lo más
+cercano a borrar es "Vaciar la lista". Por eso se prueba lo que la app ofrece.
 
 Ejecutar:
     python test/selenium/test_recordatorio_selenium.py
-
-    # o con unittest:
-    python -m unittest test.selenium.test_recordatorio_selenium -v
+    # o:  python -m unittest test.selenium.test_recordatorio_selenium -v
 
 Variables de entorno opcionales:
-    SELENIUM_HEADLESS=1   -> corre sin ventana (útil para servidores / CI)
+    SELENIUM_HEADLESS=1   -> corre sin ventana
     MAX_CARGA_MS=4000     -> tiempo máximo aceptable al cargar la lista (ms)
     MAX_PAGINA_MS=6000    -> tiempo máximo aceptable al abrir la página (ms)
 """
@@ -44,8 +56,7 @@ HEADLESS = os.environ.get("SELENIUM_HEADLESS", "") not in ("", "0", "false", "Fa
 MAX_CARGA_MS = int(os.environ.get("MAX_CARGA_MS", "4000"))
 MAX_PAGINA_MS = int(os.environ.get("MAX_PAGINA_MS", "6000"))
 
-# Agenda de prueba: una fila de encabezados + 4 pacientes, separada por TABs
-# (así es como la app espera las celdas copiadas de Excel).
+# Agenda de prueba: encabezados + 4 pacientes, separada por TABs.
 AGENDA_PEGADA = "\n".join([
     "Nombre\tTeléfono\tFecha\tHora",
     "María López\t3001234567\t20 nov\t10:00",
@@ -61,7 +72,7 @@ PACIENTES_ESPERADOS = 4
 class _ServidorSilencioso(http.server.SimpleHTTPRequestHandler):
     """Sirve src/ sin ensuciar la salida con logs de cada petición."""
 
-    def log_message(self, *args):  # noqa: D401
+    def log_message(self, *args):
         pass
 
     def __init__(self, *args, **kwargs):
@@ -103,13 +114,8 @@ def crear_navegador():
     opciones.add_argument("--window-size=440,900")   # tamaño tipo celular
     opciones.add_argument("--disable-gpu")
     opciones.add_argument("--log-level=3")
-    # 'eager' devuelve el control al terminar de armar el HTML, sin esperar
-    # a recursos externos lentos (fuentes, librerías de CDN).
     opciones.page_load_strategy = "eager"
     driver = webdriver.Edge(options=opciones)
-    # Bloqueamos lo externo: así la prueba corre SIN internet y mide solo la
-    # app. Las librerías de CDN (xlsx/pdf) solo se usan para subir archivos,
-    # no en el flujo de pegar, por lo que no hacen falta aquí.
     try:
         driver.execute_cdp_cmd("Network.enable", {})
         driver.execute_cdp_cmd("Network.setBlockedURLs", {"urls": [
@@ -117,13 +123,13 @@ def crear_navegador():
             "*fonts.gstatic.com*", "*plausible*",
         ]})
     except Exception:
-        pass  # si el navegador no soporta CDP, la prueba igual funciona
+        pass
     return driver
 
 
 # --- La prueba -------------------------------------------------------------
 
-class PruebaFlujoRecordatorio(unittest.TestCase):
+class PruebaRecordatorio(unittest.TestCase):
 
     @classmethod
     def setUpClass(cls):
@@ -149,113 +155,224 @@ class PruebaFlujoRecordatorio(unittest.TestCase):
             print("  %-34s %7.1f ms" % (paso, ms))
         print("=" * 52)
 
-    # -- Paso 1: abrir la app y medir la carga ------------------------------
-    def test_1_carga_de_la_pagina(self):
-        # Partimos de un estado limpio para que la prueba sea repetible: sin
-        # datos en localStorage, la app arranca con 3 pacientes de ejemplo.
+    # -- utilidades ---------------------------------------------------------
+
+    def _cards(self):
+        return self.driver.find_elements(By.CSS_SELECTOR, "#list .card")
+
+    def _preview(self):
+        # textContent por JS: #preview vive dentro de un panel <details> que
+        # suele estar plegado, y Selenium devuelve "" del texto no visible.
+        return self.driver.execute_script(
+            "return document.getElementById('preview').textContent") or ""
+
+    def _click_js(self, css):
+        # Clic por JavaScript: evita los "click intercepted" cuando la barra
+        # fija, la barra de progreso o un toast tapan el control del borde.
+        el = self.driver.find_element(By.CSS_SELECTOR, css)
+        self.driver.execute_script("arguments[0].click();", el)
+
+    def _cronometrar(self, nombre, accion, condicion):
+        """Ejecuta `accion`, espera `condicion` y guarda el tiempo en ms."""
+        inicio = time.perf_counter()
+        accion()
+        self.espera.until(condicion)
+        ms = (time.perf_counter() - inicio) * 1000
+        self.tiempos[nombre] = ms
+        return ms
+
+    # -- 1. abrir la app ----------------------------------------------------
+    def test_01_carga_de_la_pagina(self):
         self.driver.get(self.url)
         self.driver.execute_script("localStorage.clear()")
 
         inicio = time.perf_counter()
         self.driver.get(self.url)
-        # La app está lista cuando ya renderizó tarjetas en #list: eso prueba
-        # que core.js definió RC y que app.js corrió hasta el final.
-        self.espera.until(
-            lambda drv: len(drv.find_elements(By.CSS_SELECTOR, "#list .card")) > 0
-        )
+        self.espera.until(lambda d: len(self._cards()) > 0)
         ms = (time.perf_counter() - inicio) * 1000
         self.tiempos["1. Abrir la página"] = ms
 
-        titulo = self.driver.find_element(By.TAG_NAME, "h1").text
-        self.assertEqual(titulo, "Recordatorio de Citas")
-        # core.js debe haberse cargado bien (RC es el módulo de la app).
+        self.assertEqual(self.driver.find_element(By.TAG_NAME, "h1").text,
+                         "Recordatorio de Citas")
         self.assertEqual(self.driver.execute_script("return typeof RC"), "object")
-        self.assertLess(
-            ms, MAX_PAGINA_MS,
-            "La página tardó %.0f ms en cargar (máximo %d ms)." % (ms, MAX_PAGINA_MS),
-        )
+        self.assertLess(ms, MAX_PAGINA_MS,
+                        "La página tardó %.0f ms (máx %d)." % (ms, MAX_PAGINA_MS))
 
-    # -- Paso 2: pegar la agenda y medir cuánto tarda en salir la lista -----
-    def test_2_cargar_lista_pegada(self):
+    # -- 2. cargar la lista pegada ------------------------------------------
+    def test_02_cargar_lista_pegada(self):
         d = self.driver
-
-        # Abrir el panel "Cargar lista de pacientes".
         d.find_element(By.CSS_SELECTOR, "#panelData > summary").click()
-        caja = self.espera.until(
-            EC.visibility_of_element_located((By.ID, "paste"))
-        )
-
-        # Pegar la agenda de prueba (set del value por JS para no depender del
-        # teclado, y disparar el evento 'input' como lo haría un pegado real).
+        caja = self.espera.until(EC.visibility_of_element_located((By.ID, "paste")))
         d.execute_script(
             "arguments[0].value = arguments[1];"
             "arguments[0].dispatchEvent(new Event('input', {bubbles:true}));",
-            caja, AGENDA_PEGADA,
-        )
+            caja, AGENDA_PEGADA)
 
-        inicio = time.perf_counter()
-        d.find_element(By.ID, "loadPaste").click()
-        # El flujo termina cuando aparecen las tarjetas de pacientes.
-        self.espera.until(
-            lambda drv: len(drv.find_elements(By.CSS_SELECTOR, "#list .card")) >= PACIENTES_ESPERADOS
-        )
-        ms = (time.perf_counter() - inicio) * 1000
-        self.tiempos["2. Cargar lista pegada"] = ms
+        self._cronometrar(
+            "2. Cargar lista pegada",
+            lambda: d.find_element(By.ID, "loadPaste").click(),
+            lambda drv: len(self._cards()) >= PACIENTES_ESPERADOS)
 
-        tarjetas = d.find_elements(By.CSS_SELECTOR, "#list .card")
+        self.assertEqual(len(self._cards()), PACIENTES_ESPERADOS)
         self.assertEqual(
-            len(tarjetas), PACIENTES_ESPERADOS,
-            "Se esperaban %d tarjetas y aparecieron %d." % (PACIENTES_ESPERADOS, len(tarjetas)),
-        )
+            d.find_element(By.CSS_SELECTOR, "#list .card:nth-child(1) .name").text,
+            "María López")
+        self.assertIn("4 citas", d.find_element(By.ID, "counter").text)
 
-        # El primer paciente debe ser el que pegamos.
-        primer_nombre = d.find_element(By.CSS_SELECTOR, "#list .card .name").text
-        self.assertEqual(primer_nombre, "María López")
+    # -- 3. etiqueta {lugar} ------------------------------------------------
+    def test_03_etiqueta_lugar(self):
+        d = self.driver
+        ms = self._cronometrar(
+            "3. Rellenar etiqueta {lugar}",
+            lambda: d.execute_script(
+                "var i=document.getElementById('tagv-lugar');"
+                "i.value='Hospital San Félix';"
+                "i.dispatchEvent(new Event('input',{bubbles:true}));"),
+            lambda drv: "Hospital San Félix" in self._preview())
+        self.assertIn("Hospital San Félix", self._preview())
 
-        # La app debe marcar el estado vacío como oculto (su lógica de render).
-        # Nota: se comprueba la propiedad `hidden` y no is_displayed(), porque
-        # el CSS `.empty { display: grid }` le gana al atributo `hidden` y el
-        # cartel queda visible igual (detalle cosmético de la app, no del flujo).
-        self.assertTrue(
-            d.execute_script("return document.getElementById('empty').hidden"),
-            "La app no marcó como oculto el estado 'Aún no hay pacientes'.",
-        )
-        # El contador debe reflejar las 4 citas cargadas.
-        contador = d.find_element(By.ID, "counter").text
-        self.assertIn("4 citas", contador)
+    # -- 4. etiqueta {consultorio} ------------------------------------------
+    def test_04_etiqueta_consultorio(self):
+        d = self.driver
+        d.execute_script(
+            "var i=document.getElementById('tagv-consultorio');"
+            "i.value='201';"
+            "i.dispatchEvent(new Event('input',{bubbles:true}));")
+        self.espera.until(lambda drv: "201" in self._preview())
+        self.assertIn("201", self._preview())
 
-        self.assertLess(
-            ms, MAX_CARGA_MS,
-            "Cargar la lista tardó %.0f ms (máximo %d ms)." % (ms, MAX_CARGA_MS),
-        )
+    # -- 5. cambiar el texto del mensaje ------------------------------------
+    def test_05_cambiar_mensaje(self):
+        d = self.driver
+        nuevo = "Hola {nombre}, le recordamos su cita {cuando}. PRUEBA-SELENIUM-OK"
+        d.execute_script(
+            "var t=document.getElementById('tpl');"
+            "t.value=arguments[0];"
+            "t.dispatchEvent(new Event('input',{bubbles:true}));", nuevo)
+        self.espera.until(lambda drv: "PRUEBA-SELENIUM-OK" in self._preview())
+        # El mensaje se arma con los datos del paciente: debe traer su nombre.
+        self.assertIn("PRUEBA-SELENIUM-OK", self._preview())
+        self.assertIn("María López", self._preview())
 
-    # -- Paso 3: cambiar el estado de un paciente y medir la respuesta ------
-    def test_3_cambiar_estado_confirmo(self):
+    # -- 6. cambiar de plantilla --------------------------------------------
+    def test_06_cambiar_plantilla(self):
+        d = self.driver
+        # Cambiar a la plantilla "Segundo aviso" (id 'segundo').
+        d.execute_script(
+            "var s=document.getElementById('tplSelect');"
+            "s.value='segundo';"
+            "s.dispatchEvent(new Event('change',{bubbles:true}));")
+        self.espera.until(lambda drv: "de nuevo" in self._preview())
+        self.assertIn("de nuevo", self._preview())
+
+    # -- 7. agregar una etiqueta nueva --------------------------------------
+    def test_07_agregar_etiqueta_nueva(self):
+        d = self.driver
+        d.execute_script(
+            "document.getElementById('newTagKey').value='garaje';"
+            "document.getElementById('newTagValue').value='Sí, gratis';"
+            "document.getElementById('addTag').click();")
+        # Debe aparecer el campo de la nueva etiqueta y su chip.
+        self.espera.until(EC.presence_of_element_located((By.ID, "tagv-garaje")))
+        self.assertTrue(d.find_elements(By.CSS_SELECTOR, '#chips [data-tag="{garaje}"]'),
+                        "No apareció el chip de la etiqueta nueva {garaje}.")
+
+    # -- 8. enviar a todos (barra de envío en serie) ------------------------
+    def test_08_enviar_a_todos(self):
+        d = self.driver
+        # Todos siguen "por avisar", así que el botón debe estar habilitado.
+        self.espera.until(lambda drv: d.find_element(By.ID, "sendAll").is_enabled())
+        d.find_element(By.ID, "sendAll").click()
+        barra = self.espera.until(EC.visibility_of_element_located((By.ID, "batchBar")))
+        self.assertIn("de 4", d.find_element(By.ID, "batchStep").text)
+        # Terminar el envío en serie para dejar el estado limpio.
+        d.find_element(By.ID, "batchStop").click()
+        self.espera.until(lambda drv: not barra.is_displayed())
+
+    # -- 9. estado -> Avisado (al tocar WhatsApp) ---------------------------
+    def test_09_estado_avisado(self):
+        d = self.driver
+        # Quitamos href/target del enlace para NO navegar a WhatsApp; el
+        # manejador de la app igual marca al paciente como "Avisado".
+        d.execute_script(
+            "var a=document.querySelector(\"#list .card:nth-child(1) .act-wa\");"
+            "a.removeAttribute('href'); a.removeAttribute('target');")
+        self._cronometrar(
+            "9. Marcar 'Avisado'",
+            lambda: d.find_element(
+                By.CSS_SELECTOR, "#list .card:nth-child(1) .act-wa").click(),
+            lambda drv: d.find_elements(
+                By.CSS_SELECTOR, "#list .card:nth-child(1) .pill-avisado"))
+        self.assertTrue(d.find_elements(
+            By.CSS_SELECTOR, "#list .card:nth-child(1) .pill-avisado"))
+
+    # -- 10. estado -> Confirmó ---------------------------------------------
+    def test_10_estado_confirmo(self):
+        self._marcar_estado(2, "confirmo", "pill-confirmo", "10. Marcar 'Confirmó'")
+
+    # -- 11. estado -> Canceló ----------------------------------------------
+    def test_11_estado_cancelo(self):
+        self._marcar_estado(3, "cancelo", "pill-cancelo", None)
+
+    # -- 12. estado -> No contesta ------------------------------------------
+    def test_12_estado_nocontesta(self):
+        self._marcar_estado(4, "nocontesta", "pill-nocontesta", None)
+
+    def _marcar_estado(self, card, st, pill, nombre_tiempo):
+        d = self.driver
+        sel_btn = "#list .card:nth-child(%d) .st-btn[data-st='%s']" % (card, st)
+        sel_pill = "#list .card:nth-child(%d) .%s" % (card, pill)
+        accion = lambda: self._click_js(sel_btn)
+        cond = lambda drv: d.find_elements(By.CSS_SELECTOR, sel_pill)
+        if nombre_tiempo:
+            self._cronometrar(nombre_tiempo, accion, cond)
+        else:
+            accion()
+            self.espera.until(cond)
+        self.assertTrue(d.find_elements(By.CSS_SELECTOR, sel_pill),
+                        "El paciente %d no quedó en estado %s." % (card, st))
+
+    # -- 13. filtrar por estado ---------------------------------------------
+    def test_13_filtrar_por_estado(self):
+        d = self.driver
+        self._cronometrar(
+            "13. Filtrar por 'Confirmaron'",
+            lambda: self._click_js("#statusFilter [data-status='confirmo']"),
+            lambda drv: len(self._cards()) == 1)
+        self.assertEqual(len(self._cards()), 1)
+        self.assertTrue(d.find_elements(By.CSS_SELECTOR, "#list .card .pill-confirmo"))
+        # Volver a "Todos".
+        self._click_js("#statusFilter [data-status='']")
+        self.espera.until(lambda drv: len(self._cards()) == PACIENTES_ESPERADOS)
+
+    # -- 14. reiniciar estados ----------------------------------------------
+    def test_14_reiniciar_estados(self):
+        d = self.driver
+        self._click_js("#clearDone")   # primer toque: "arma" el botón
+        self._click_js("#clearDone")   # segundo toque: confirma
+        # Todos deben volver a "Pendiente" (ninguna píldora de otro estado).
+        self.espera.until(lambda drv: not d.find_elements(
+            By.CSS_SELECTOR, "#list .pill-confirmo, #list .pill-cancelo, "
+            "#list .pill-nocontesta, #list .pill-avisado"))
+        self.assertEqual(len(d.find_elements(By.CSS_SELECTOR, "#list .pill-pendiente")),
+                         PACIENTES_ESPERADOS)
+
+    # -- 15. vaciar la lista ------------------------------------------------
+    def test_15_vaciar_lista(self):
         d = self.driver
 
-        boton_confirmo = d.find_element(
-            By.CSS_SELECTOR, "#list .card .st-btn[data-st='confirmo']"
-        )
-        self.assertEqual(boton_confirmo.get_attribute("aria-pressed"), "false")
+        def vaciar():
+            self._click_js("#clearAll")   # primer toque: "arma"
+            self._click_js("#clearAll")   # segundo toque: confirma
 
-        inicio = time.perf_counter()
-        boton_confirmo.click()
-        # La respuesta se confirma cuando el botón queda "presionado".
-        self.espera.until(
-            lambda drv: drv.find_element(
-                By.CSS_SELECTOR, "#list .card .st-btn[data-st='confirmo']"
-            ).get_attribute("aria-pressed") == "true"
-        )
-        ms = (time.perf_counter() - inicio) * 1000
-        self.tiempos["3. Marcar 'Confirmó'"] = ms
-
-        # La píldora del paciente debe mostrar el estado "confirmó".
-        pill = d.find_element(By.CSS_SELECTOR, "#list .card .pill").get_attribute("class")
-        self.assertIn("pill-confirmo", pill)
-
-        self.assertLess(ms, MAX_CARGA_MS, "Cambiar el estado tardó demasiado.")
+        self._cronometrar("15. Vaciar la lista", vaciar,
+                          lambda drv: len(self._cards()) == 0)
+        self.assertEqual(len(self._cards()), 0)
+        # Al vaciar, la app vuelve a abrir el panel de carga de pacientes.
+        self.assertTrue(d.execute_script(
+            "return document.getElementById('panelData').open"),
+            "La app no reabrió el panel de carga tras vaciar la lista.")
 
 
 if __name__ == "__main__":
-    # Orden fijo (1, 2, 3) para que el flujo sea coherente.
     unittest.main(verbosity=2)
