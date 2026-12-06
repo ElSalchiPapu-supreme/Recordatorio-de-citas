@@ -275,3 +275,56 @@ test("Excel: una celda con dos celulares se separa; otros números quedan como v
   assert.equal(list[1].phone, "55 1234 5678");
   assert.equal(list[1].phones, undefined);
 });
+
+// ------------------------------------------- defectos corregidos (CP-07 a CP-28)
+test("D-13: un PDF de texto común no crea pacientes", () => {
+  const res = RC.pdfLinesToPatients(["Receta de cocina", "Mezclar la harina con el azucar", "Hornear por media hora", "Servir frio"]);
+  assert.equal(res.list.length, 0);
+  assert.equal(res.agenda, false);
+});
+test("D-13: el lector general sigue aceptando renglones con teléfono u hora", () => {
+  const res = RC.pdfLinesToPatients(["Ana Pérez 300 111 2233 20 nov 8:00", "Luis Gil 9:20 a.m.", "Servir frio"]);
+  assert.deepEqual(res.list.map((p) => p.name), ["Ana Pérez", "Luis Gil"]);
+});
+test("D-14: una agenda del hospital con una sola cita da 1 paciente", () => {
+  const fx = require("./fixtures/agenda-pediatria.json");
+  const res = RC.pdfLinesToPatients(fx.lines.slice(0, 11));
+  assert.equal(res.agenda, true);
+  assert.equal(res.list.length, 1);
+  assert.equal(res.list[0].name, "Gomez Ruiz Ana Maria");
+  assert.equal(res.place, "Hospital San Felix La Dorada");
+});
+test("D-14: las agendas completas se siguen leyendo igual", () => {
+  const fx = require("./fixtures/agenda-ginecologia.json");
+  assert.equal(RC.pdfLinesToPatients(fx.lines).list.length, 12);
+});
+test("D-15: un número con código de otro país se respeta", () => {
+  const list = RC.rowsToPatients([["Nombre", "Teléfono"], ["Luis", "+52 33 1234 5678"], ["Ana", "+57 300 111 2233"], ["Eva", "+1 305 555 0100 / 300 111 2244"]]);
+  assert.deepEqual(list[0].phones, ["+523312345678"]);
+  assert.equal(RC.fmtPhone(RC.cleanPhone(list[0].phones[0], "57")), "+523312345678");
+  assert.deepEqual(list[1].phones, ["3001112233"]);
+  assert.deepEqual(list[2].phones, ["+13055550100", "3001112244"]);
+});
+test("D-17: isPast distingue citas pasadas, de hoy y futuras", () => {
+  assert.equal(RC.isPast("17-noviembre-2026", HOY), true);
+  assert.equal(RC.isPast("18-noviembre-2026", HOY), false);
+  assert.equal(RC.isPast("19-noviembre-2026", HOY), false);
+  assert.equal(RC.isPast("sin fecha", HOY), false);
+});
+test("D-18: texto CSV con comas dentro de comillas", () => {
+  const list = RC.parsePasted('Nombre,Teléfono,Fecha,Hora\n"Perez, Juan",300 111 2233,20-diciembre-2026,8:00 a.m.\n"Gomez ""Ana""",300 111 2255,,');
+  assert.equal(list.length, 2);
+  assert.equal(list[0].name, "Perez, Juan");
+  assert.deepEqual(list[0].phones, ["3001112233"]);
+  assert.equal(list[0].date, "20-diciembre-2026");
+  assert.equal(list[0].time, "8:00 a.m.");
+  assert.equal(list[1].name, 'Gomez "Ana"');
+});
+test("D-19: dos citas idénticas tienen claves distintas", () => {
+  const a = { name: "Ana", phone: "3001112233", date: "20 dic", time: "8:00" };
+  const list = RC.markDuplicates([a, Object.assign({}, a), Object.assign({}, a, { time: "8:20" })]);
+  const keys = list.map(RC.keyFor);
+  assert.equal(new Set(keys).size, 3);
+  assert.equal(keys[0], RC.keyFor(a));            // la primera conserva la clave de siempre
+  assert.equal(list[2].dup, undefined);
+});

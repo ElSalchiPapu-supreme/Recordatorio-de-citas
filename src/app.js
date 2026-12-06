@@ -184,6 +184,7 @@
         (p.esp ? '<div class="meta">' + esc(p.esp) + "</div>" : "") +
         '<div class="tel">' + (primary ? esc(RC.fmtPhone(primary)) + (extra.length ? ' <span style="opacity:.7">(+' + extra.length + ")</span>" : "")
           : '<span class="flag">⚠ Sin teléfono</span>') + "</div>" +
+        (RC.isPast(p.date) ? '<div class="flag">⚠ Esta cita ya pasó</div>' : "") +
       '</div><div class="side">' +
         ((p.date || p.time) ? '<div class="appt"><div class="d">' + esc(RC.shortDate(p.date)) + "</div>" + esc(p.time || "") + "</div>" : "") +
         '<span class="pill pill-' + st + '">' + RC.STATUSES[st].label + "</span>" +
@@ -233,8 +234,12 @@
     $("#pbAvis").style.width = (counts.avisado / total * 100) + "%";
     $("#pbOther").style.width = ((counts.nocontesta + counts.cancelo) / total * 100) + "%";
     var faltan = has ? pendingQueue().length : 0, sendAll = $("#sendAll");
+    // Pendientes que no se pueden avisar por aquí: no tienen teléfono.
+    var sinTel = day.filter(function (p) { return RC.statusOf(state, RC.keyFor(p)) === "pendiente" && !phonesOf(p).length; }).length;
     sendAll.disabled = !faltan || !!state.batch;
-    sendAll.textContent = state.batch ? "Enviando a todos…" : faltan ? "Enviar a todos los que faltan (" + faltan + ")" : "Ya se avisó a todos";
+    sendAll.textContent = state.batch ? "Enviando a todos…" : faltan ? "Enviar a todos los que faltan (" + faltan + ")"
+      : sinTel ? (sinTel === 1 ? "Falta 1 paciente sin teléfono" : "Faltan " + sinTel + " pacientes sin teléfono")
+      : "Ya se avisó a todos";
     $("#pdfReport").hidden = !(Nativo || CONFIG.canDownload);
     el.counter.textContent = day.length + (day.length === 1 ? " cita" : " citas") +
       " · " + counts.confirmo + (counts.confirmo === 1 ? " confirmó" : " confirmaron") +
@@ -583,13 +588,15 @@
         : "No se encontraron pacientes. Revise que haya columnas de Nombre y Teléfono.", true);
       return;
     }
-    state.patients = list;
+    state.patients = RC.markDuplicates(list);
     state.sent = {}; state.status = {}; state.batch = null;
     state.source = source || "";
     state.filterDate = ""; state.filterStatus = "";
     save(); render();
     $("#panelData").open = false;
-    toast(list.length + (list.length === 1 ? " paciente cargado." : " pacientes cargados."));
+    var past = list.filter(function (p) { return RC.isPast(p.date); }).length;
+    toast(list.length + (list.length === 1 ? " paciente cargado." : " pacientes cargados.") +
+      (past ? " Ojo: " + (past === 1 ? "1 cita ya pasó." : past + " citas ya pasaron.") : ""), !!past);
   }
   el.cc.addEventListener("change", function () { state.cc = el.cc.value; save(); renderList(); });
   $("#loadPaste").addEventListener("click", function () {
@@ -607,11 +614,7 @@
       var page = await pdf.getPage(p);
       lines = lines.concat(RC.groupTextItems((await page.getTextContent()).items));
     }
-    var ag = RC.agendaParse(lines);
-    if (ag.list.length >= 2) return { list: ag.list, agenda: true, place: ag.place };
-    var out = [];
-    lines.forEach(function (t) { var pt = RC.lineToPatient(t); if (pt) out.push(pt); });
-    return { list: out, agenda: false, place: "" };
+    return RC.pdfLinesToPatients(lines);
   }
   function handleFile(file) {
     if (!file) return;

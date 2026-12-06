@@ -154,7 +154,22 @@
     var looksHeader = !phone && (nn.indexOf("nombre") > -1 || nn.indexOf("paciente") > -1 ||
       nn.indexOf("telefono") > -1 || nn.indexOf("celular") > -1);
     if (looksHeader || (!phone && !name)) return null;
+    // Sin teléfono ni hora no es una cita: así un PDF de texto común no se vuelve una lista de pacientes.
+    if (!phone && !time) return null;
     return { name: name || "(sin nombre)", phone: phone, date: date, time: time };
+  }
+
+  // Renglones de un PDF → pacientes. Si es la agenda del hospital se usa su lector (aunque tenga
+  // una sola cita); si no, se toma un paciente por renglón.
+  function pdfLinesToPatients(lines) {
+    var ag = agendaParse(lines);
+    var header = lines.some(function (l) {
+      return /^\s*(?:especialidad|medico)\s*:/i.test(normName(l)) || /\bagenda\s+medica\b/.test(normName(l));
+    });
+    if (ag.list.length >= 2 || (ag.list.length === 1 && header)) return { list: ag.list, agenda: true, place: ag.place };
+    var out = [];
+    lines.forEach(function (t) { var pt = lineToPatient(t); if (pt) out.push(pt); });
+    return { list: out, agenda: false, place: "" };
   }
 
   function pickHeader(headers, options) {
@@ -186,17 +201,46 @@
         time: iTime > -1 ? String(row[iTime] || "").trim() : ""
       };
       // Una celda puede traer varios celulares ("300… / 315…"): se separan como en el PDF.
-      var found = extractPhones(phone);
+      var found = phonesFromCell(phone);
       if (found.length) { rec.phone = found[0]; rec.phones = found; }
       out.push(rec);
     }
     return out;
   }
+  // Celda de teléfonos → lista. Un número que empieza con + y otro código de país se deja completo
+  // ("+52 33 1234 5678" → "+523312345678"); los colombianos se separan como en el PDF.
+  function phonesFromCell(cell) {
+    var out = [];
+    String(cell || "").split(/\s*(?:[\/;,|]|\s+y\s+|\s+o\s+)\s*/i).forEach(function (part) {
+      var digits = part.replace(/\D/g, "");
+      var found = (/^\s*\+/.test(part) && digits.indexOf("57") !== 0)
+        ? (digits.length >= 8 && digits.length <= 15 ? ["+" + digits] : [])
+        : extractPhones(part);
+      found.forEach(function (p) { if (out.indexOf(p) < 0) out.push(p); });
+    });
+    return out;
+  }
+  // Un renglón de CSV: respeta las comillas ("Perez, Juan") y las comillas dobles dentro de ellas.
+  function splitRow(line, sep) {
+    var out = [], cur = "", q = false;
+    for (var i = 0; i < line.length; i++) {
+      var c = line[i];
+      if (q) {
+        if (c === '"') { if (line[i + 1] === '"') { cur += '"'; i++; } else q = false; }
+        else cur += c;
+      } else if (c === '"' && cur.trim() === "") { q = true; cur = ""; }
+      else if (c === sep) { out.push(cur); cur = ""; }
+      else cur += c;
+    }
+    out.push(cur);
+    return out;
+  }
   function parsePasted(text) {
     var txt = String(text || "").trim();
     if (!txt) return [];
-    var sep = txt.indexOf("\t") > -1 ? "\t" : (txt.indexOf(";") > -1 ? ";" : ",");
-    return rowsToPatients(txt.split(/\r?\n/).map(function (line) { return line.split(sep); }));
+    var first = txt.split(/\r?\n/)[0];
+    var sep = first.indexOf("\t") > -1 ? "\t" : (first.indexOf(";") > -1 ? ";" : ",");
+    return rowsToPatients(txt.split(/\r?\n/).map(function (line) { return splitRow(line, sep); }));
   }
 
   // --------------------------------------------------------------- fechas
@@ -244,6 +288,13 @@
     if (diff === 1) return "mañana, " + pretty;
     if (diff === 2) return "pasado mañana, " + pretty;
     return "el " + pretty;
+  }
+  // true si la fecha de la cita ya pasó (antes de hoy). Sin fecha entendible: false.
+  function isPast(dateStr, now) {
+    var d = parseSpanishDate(dateStr);
+    if (!d) return false;
+    now = now || new Date();
+    return new Date(d.getFullYear(), d.getMonth(), d.getDate()) < new Date(now.getFullYear(), now.getMonth(), now.getDate());
   }
 
   // ------------------------------------------------------------ etiquetas
@@ -364,7 +415,19 @@
     nocontesta: { label: "No contesta" }
   };
   var STATUS_ORDER = ["pendiente", "avisado", "confirmo", "nocontesta", "cancelo"];
-  function keyFor(p) { return p.name + "|" + p.phone + "|" + p.date + "|" + p.time; }
+  function baseKey(p) { return p.name + "|" + p.phone + "|" + p.date + "|" + p.time; }
+  // La clave guarda el estado de cada cita. Una cita repetida lleva "dup" (2, 3…) para tener el suyo.
+  function keyFor(p) { return baseKey(p) + (p.dup ? "|" + p.dup : ""); }
+  function markDuplicates(list) {
+    var seen = {};
+    return list.map(function (p) {
+      var b = baseKey(p), q = {};
+      seen[b] = (seen[b] || 0) + 1;
+      Object.keys(p).forEach(function (k) { if (k !== "dup") q[k] = p[k]; });
+      if (seen[b] > 1) q.dup = seen[b];
+      return q;
+    });
+  }
   // Estado visible: el que marcó la persona; si no marcó nada, "avisado" si ya se le escribió o llamó.
   function statusOf(state, k) {
     var s = state.status && state.status[k];
@@ -524,13 +587,14 @@
     normName: normName, titleCase: titleCase, fmtEsp: fmtEsp,
     cleanPhone: cleanPhone, fmtPhone: fmtPhone, extractPhones: extractPhones,
     groupTextItems: groupTextItems, agendaParse: agendaParse,
-    lineToPatient: lineToPatient, rowsToPatients: rowsToPatients, parsePasted: parsePasted,
-    parseSpanishDate: parseSpanishDate, relWhen: relWhen, shortDate: shortDate, longDate: longDate,
+    lineToPatient: lineToPatient, pdfLinesToPatients: pdfLinesToPatients,
+    rowsToPatients: rowsToPatients, phonesFromCell: phonesFromCell, parsePasted: parsePasted,
+    parseSpanishDate: parseSpanishDate, relWhen: relWhen, isPast: isPast, shortDate: shortDate, longDate: longDate,
     AUTO_TAGS: AUTO_TAGS, DEFAULT_TAGS: DEFAULT_TAGS, normalizeTagKey: normalizeTagKey,
     validateTagKey: validateTagKey, unknownTags: unknownTags,
     buildMessage: buildMessage,
     DEFAULT_TEMPLATES: DEFAULT_TEMPLATES, defaultTemplate: defaultTemplate,
-    STATUSES: STATUSES, STATUS_ORDER: STATUS_ORDER, keyFor: keyFor, statusOf: statusOf,
+    STATUSES: STATUSES, STATUS_ORDER: STATUS_ORDER, keyFor: keyFor, markDuplicates: markDuplicates, statusOf: statusOf,
     migrateState: migrateState,
     DEFAULT_REMINDER: DEFAULT_REMINDER, normReminder: normReminder,
     exportConfig: exportConfig, importConfig: importConfig,
